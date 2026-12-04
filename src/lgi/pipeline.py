@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import hashlib
 import logging
 import os
+import sqlite3
 from typing import Any, Dict, Optional
 
 import yaml
@@ -47,6 +49,33 @@ def _resolve(path: str) -> str:
     return path if os.path.isabs(path) else os.path.join(PROJECT_ROOT, path)
 
 
+def _catalogue_hash(path: str) -> str:
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()[:16]
+
+
+def _has_checkpoint(path: str, run_id: str) -> bool:
+    if not os.path.exists(path):
+        return False
+    conn = sqlite3.connect(path)
+    try:
+        tables = {row[0] for row in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        for table in ("checkpoints", "checkpoint_writes"):
+            if table not in tables:
+                continue
+            columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+            if "thread_id" not in columns:
+                raise RuntimeError(f"checkpoint database has an unexpected {table} schema: {path}")
+            if conn.execute(
+                f"SELECT 1 FROM {table} WHERE thread_id=? LIMIT 1", (run_id,)
+            ).fetchone():
+                return True
+        return False
+    finally:
+        conn.close()
+
+
 def run_pipeline(config_path: str = DEFAULT_CONFIG, run_id: Optional[str] = None,
                  resume: bool = False, overrides: Optional[Dict[str, Any]] = None,
                  catalogue_path: str = CATALOGUE) -> Dict[str, Any]:
@@ -55,6 +84,8 @@ def run_pipeline(config_path: str = DEFAULT_CONFIG, run_id: Optional[str] = None
     if resume:
         if not run_id:
             raise ValueError("resume requires the run id")
+    current_catalogue_hash = _catalogue_hash(catalogue_path)
+    if resume:
         run_dir = os.path.join(run_root, run_id)
         saved = os.path.join(run_dir, "config_used.yaml")
         if not os.path.exists(saved):
@@ -70,13 +101,28 @@ def run_pipeline(config_path: str = DEFAULT_CONFIG, run_id: Optional[str] = None
         run_dir = os.path.join(run_root, run_id)
         if os.path.exists(os.path.join(run_dir, "config_used.yaml")):
             raise FileExistsError(f"run {run_id} already exists; use resume or a new run id")
+        checkpoint_db = _resolve(cfg["project"]["checkpoint_db"])
+        if _has_checkpoint(checkpoint_db, run_id):
+            raise FileExistsError(
+                f"run {run_id} already has stale checkpoint state in {checkpoint_db}; "
+                "use resume or a new run id"
+            )
         os.makedirs(run_dir, exist_ok=True)
         with open(os.path.join(run_dir, "config_used.yaml"), "w", encoding="utf-8") as fh:
             yaml.safe_dump(cfg, fh, sort_keys=False)
 
     store = RunStore(_resolve(cfg["project"]["experiment_db"]), run_dir, run_id)
+    if resume:
+        metadata = store.run_metadata()
+        stored_hash = metadata.get("catalogue_hash") if metadata else None
+        if stored_hash != current_catalogue_hash:
+            store.close()
+            raise ValueError(
+                f"cannot resume run {run_id}: strategy catalogue hash differs "
+                f"(stored={stored_hash!r}, current={current_catalogue_hash!r})"
+            )
     rt = Runtime(cfg=cfg, catalogue_path=catalogue_path)
-    nodes = Nodes(cfg, rt, store, config_path)
+    nodes = Nodes(cfg, rt, store, config_path, current_catalogue_hash)
     checkpointer = open_checkpointer(_resolve(cfg["project"]["checkpoint_db"]))
     graph = build_graph(nodes, checkpointer)
     tcfg = thread_config(run_id)

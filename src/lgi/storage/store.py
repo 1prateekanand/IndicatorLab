@@ -24,7 +24,7 @@ class RunStore:
         self.conn.executescript("""
             CREATE TABLE IF NOT EXISTS runs (
                 run_id TEXT PRIMARY KEY, created TEXT, fingerprint TEXT,
-                config_path TEXT, data_source TEXT, status TEXT);
+                config_path TEXT, data_source TEXT, status TEXT, catalogue_hash TEXT);
             CREATE TABLE IF NOT EXISTS individual (
                 run_id TEXT, strategy_id TEXT, payload TEXT,
                 PRIMARY KEY (run_id, strategy_id));
@@ -32,14 +32,20 @@ class RunStore:
                 run_id TEXT, grp TEXT, fold INTEGER, payload TEXT,
                 PRIMARY KEY (run_id, grp, fold));
         """)
+        run_columns = {row[1] for row in self.conn.execute("PRAGMA table_info(runs)")}
+        if "catalogue_hash" not in run_columns:
+            self.conn.execute("ALTER TABLE runs ADD COLUMN catalogue_hash TEXT")
         self.conn.commit()
 
     # ---- run metadata ----------------------------------------------------
-    def register_run(self, fingerprint: str, config_path: str, data_source: str) -> None:
+    def register_run(self, fingerprint: str, config_path: str, data_source: str,
+                     catalogue_hash: Optional[str] = None) -> None:
         self.conn.execute(
-            "INSERT OR IGNORE INTO runs VALUES (?,?,?,?,?,?)",
+            "INSERT OR IGNORE INTO runs "
+            "(run_id, created, fingerprint, config_path, data_source, status, catalogue_hash) "
+            "VALUES (?,?,?,?,?,?,?)",
             (self.run_id, dt.datetime.now().isoformat(timespec="seconds"), fingerprint,
-             config_path, data_source, "RUNNING"))
+             config_path, data_source, "RUNNING", catalogue_hash))
         self.conn.commit()
 
     def set_status(self, status: str) -> None:
@@ -48,11 +54,13 @@ class RunStore:
 
     def run_metadata(self) -> Optional[Dict]:
         row = self.conn.execute(
-            "SELECT run_id, created, fingerprint, config_path, data_source, status FROM runs WHERE run_id=?",
+            "SELECT run_id, created, fingerprint, config_path, data_source, status, catalogue_hash "
+            "FROM runs WHERE run_id=?",
             (self.run_id,)).fetchone()
         if row is None:
             return None
-        keys = ["run_id", "created", "fingerprint", "config_path", "data_source", "status"]
+        keys = ["run_id", "created", "fingerprint", "config_path", "data_source", "status",
+                "catalogue_hash"]
         return dict(zip(keys, row))
 
     # ---- individual results (Agent 1) -----------------------------------

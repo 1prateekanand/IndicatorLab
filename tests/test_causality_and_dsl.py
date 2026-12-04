@@ -39,6 +39,37 @@ def test_no_indicator_is_all_nan_on_usable_history(bars):
     assert empty == []
 
 
+def test_rsi_is_neutral_for_flat_prices():
+    close = np.full(40, 100.0)
+    timestamps = pd.date_range("2024-01-02 09:15", periods=len(close), freq="min")
+    bars = pd.DataFrame({
+        "timestamp": timestamps, "open": close, "high": close, "low": close,
+        "close": close, "volume": np.ones(len(close)),
+    })
+    rsi = compute_indicators(bars)["RSI_14"].dropna()
+    assert not rsi.empty
+    assert (rsi == 50.0).all()
+
+
+def test_mfi_is_100_for_positive_flow_and_50_for_flat_flow():
+    timestamps = pd.date_range("2024-01-02 09:15", periods=40, freq="min")
+    volume = np.ones(40)
+    rising = np.arange(100.0, 140.0)
+    up_bars = pd.DataFrame({
+        "timestamp": timestamps, "open": rising, "high": rising + 0.5,
+        "low": rising - 0.5, "close": rising, "volume": volume,
+    })
+    flat = np.full(40, 100.0)
+    flat_bars = pd.DataFrame({
+        "timestamp": timestamps, "open": flat, "high": flat + 0.5,
+        "low": flat - 0.5, "close": flat, "volume": volume,
+    })
+    up_mfi = compute_indicators(up_bars)["MFI_14"].dropna()
+    flat_mfi = compute_indicators(flat_bars)["MFI_14"].dropna()
+    assert not up_mfi.empty and (up_mfi == 100.0).all()
+    assert not flat_mfi.empty and (flat_mfi == 50.0).all()
+
+
 # ---- DSL -----------------------------------------------------------------
 def _frame(a, b):
     return pd.DataFrame({"a": a, "b": b, "close": a, "open": a, "high": a, "low": a, "volume": a})

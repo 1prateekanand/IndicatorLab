@@ -252,7 +252,7 @@ def _block_momentum(df: pd.DataFrame, out: Dict[str, pd.Series]) -> None:
     loss = wilder((-delta).clip(lower=0.0), 14)
     rs = gain / loss
     rsi = 100.0 - 100.0 / (1.0 + rs)
-    rsi = rsi.where(loss != 0, 100.0)
+    rsi = rsi.where(loss != 0, 100.0).mask((gain == 0) & (loss == 0), 50.0)
     out["RSI_14"] = rsi
 
     macd = ema(close, 12) - ema(close, 26)
@@ -359,7 +359,8 @@ def _block_volume(df: pd.DataFrame, out: Dict[str, pd.Series], session: pd.Serie
     pos = mf.where(d > 0, 0.0).rolling(14, min_periods=14).sum()
     neg = mf.where(d < 0, 0.0).rolling(14, min_periods=14).sum()
     ratio = pos / neg.replace(0, np.nan)
-    out["MFI_14"] = 100.0 - 100.0 / (1.0 + ratio)
+    mfi = 100.0 - 100.0 / (1.0 + ratio)
+    out["MFI_14"] = mfi.mask(neg == 0, 100.0).mask((pos == 0) & (neg == 0), 50.0)
 
     step = np.sign(close.diff()).fillna(0.0)
     first = session.ne(session.shift(1))

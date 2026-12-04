@@ -116,14 +116,23 @@ def test_square_off_at_last_bar_close_of_session():
 
 def test_max_hold_exits_at_close():
     opens = [100] * 8
-    closes = [100, 100, 100, 100, 104, 100, 100, 100]
+    closes = [100, 100, 100, 104, 100, 100, 100, 100]
     bars = make_bars(opens, closes=closes)
     entry, el, es = zeros(8)
     entry[1] = 1                      # fill at open of bar 2 (step 2)
     t = run_backtest(bars, entry, el, es, cfg_with(max_hold_bars=2), "t")
     assert t.iloc[0]["Exit Reason"] == "max_hold"
-    assert t.iloc[0]["Exit Time"] == bars["bar_end"].iloc[4]
+    assert t.iloc[0]["Exit Time"] == bars["bar_end"].iloc[3]
     assert t.iloc[0]["Exit Price"] == 104
+
+
+def test_max_hold_60_includes_entry_bar():
+    bars = make_bars([100] * 65)
+    entry, el, es = zeros(65)
+    entry[0] = 1                       # fill at open of bar 1
+    t = run_backtest(bars, entry, el, es, cfg_with(max_hold_bars=60), "t")
+    assert t.iloc[0]["Exit Reason"] == "max_hold"
+    assert t.iloc[0]["Exit Time"] == bars["bar_end"].iloc[60]
 
 
 def test_long_only_ignores_short_signals():

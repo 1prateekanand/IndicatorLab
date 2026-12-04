@@ -24,16 +24,18 @@ log = logging.getLogger("lgi.graph")
 
 
 class Nodes:
-    def __init__(self, cfg: dict, rt: Runtime, store: RunStore, config_path: str):
+    def __init__(self, cfg: dict, rt: Runtime, store: RunStore, config_path: str,
+                 catalogue_hash: str):
         self.cfg = cfg
         self.rt = rt
         self.store = store
         self.config_path = config_path
+        self.catalogue_hash = catalogue_hash
 
     # 1 ---------------------------------------------------------------------
     def init_run(self, state: PipelineState) -> Dict[str, Any]:
         fp = config_fingerprint(self.cfg)
-        self.store.register_run(fp, self.config_path, self.cfg["data"]["source"])
+        self.store.register_run(fp, self.config_path, self.cfg["data"]["source"], self.catalogue_hash)
         log.info("run %s initialised fingerprint=%s source=%s",
                  self.store.run_id, fp, self.cfg["data"]["source"])
         return {"run_id": self.store.run_id, "stage": "init", "fingerprint": fp,

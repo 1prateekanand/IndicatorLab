@@ -173,7 +173,7 @@ def run_backtest(
                 elif target_hit:
                     fill = max(o[i], target_price) if position == 1 else min(o[i], target_price)
                     close_trade(i, fill, "target", bar_end.iloc[i], step)
-                elif max_hold is not None and step - entry_step >= int(max_hold):
+                elif max_hold is not None and step - entry_step >= int(max_hold) - 1:
                     close_trade(i, c[i], "max_hold", bar_end.iloc[i], step)
 
             # D. Square-off on the last bar of the session.

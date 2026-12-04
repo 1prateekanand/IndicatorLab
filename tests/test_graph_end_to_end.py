@@ -1,9 +1,11 @@
 """LangGraph run, checkpointed resume and reproducibility on a small SYNTHETIC configuration."""
 
 import os
+import sqlite3
 
 import pytest
 
+import lgi.pipeline as pipeline
 from lgi.pipeline import run_pipeline
 
 OVERRIDES = {
@@ -59,3 +61,43 @@ def test_existing_run_id_is_refused_without_resume(project_paths):
     run_pipeline(run_id="e2e_dup", overrides=ov)
     with pytest.raises(FileExistsError):
         run_pipeline(run_id="e2e_dup", overrides=ov)
+
+
+def test_resume_rejects_changed_catalogue(project_paths, tmp_path, monkeypatch):
+    class InitGraph:
+        def __init__(self, nodes):
+            self.nodes = nodes
+
+        def invoke(self, state, config):
+            return self.nodes.init_run(state)
+
+    monkeypatch.setattr(pipeline, "open_checkpointer", lambda path: object())
+    monkeypatch.setattr(pipeline, "build_graph", lambda nodes, checkpointer: InitGraph(nodes))
+    catalogue = tmp_path / "strategy_catalogue.yaml"
+    catalogue.write_text("version: one\n", encoding="utf-8")
+    overrides = {**OVERRIDES, **project_paths}
+    run_pipeline(run_id="catalogue_change", overrides=overrides, catalogue_path=str(catalogue))
+
+    catalogue.write_text("version: two\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="strategy catalogue hash differs"):
+        run_pipeline(run_id="catalogue_change", resume=True, overrides=overrides,
+                     catalogue_path=str(catalogue))
+
+
+def test_fresh_run_rejects_stale_checkpoint_without_run_folder(project_paths, tmp_path):
+    checkpoint_db = tmp_path / "ckpt.sqlite"
+    with sqlite3.connect(checkpoint_db) as conn:
+        conn.execute("CREATE TABLE checkpoints (thread_id TEXT, checkpoint_ns TEXT, checkpoint_id TEXT)")
+        conn.execute("INSERT INTO checkpoints VALUES ('stale_run', '', 'checkpoint-1')")
+    overrides = {
+        **OVERRIDES,
+        "project": {
+            "run_root": str(tmp_path / "results"),
+            "checkpoint_db": str(checkpoint_db),
+            "experiment_db": str(tmp_path / "exp.sqlite"),
+        },
+    }
+
+    with pytest.raises(FileExistsError, match="stale checkpoint state"):
+        run_pipeline(run_id="stale_run", overrides=overrides)
+    assert not os.path.exists(tmp_path / "results" / "stale_run")
