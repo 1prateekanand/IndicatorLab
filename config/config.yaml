@@ -1,0 +1,88 @@
+# LangGraphIndicator configuration.
+# Change values here; do not edit orchestration code to change behaviour.
+
+project:
+  name: LangGraphIndicator
+  run_root: results            # run outputs: results/<run_id>/
+  checkpoint_db: results/checkpoints.sqlite
+  experiment_db: results/experiments.sqlite
+  random_seed: 42
+
+data:
+  # csv       = real NIFTY 1-minute CSV files (required for any performance result)
+  # synthetic = generated test series. SMOKE TESTS ONLY. Never report its numbers as NIFTY results.
+  source: csv
+  folder: "D:/Project/LangGraphIndicator/data" # set to your local folder when running in VS Code
+  file_glob: "**/NIFTY50_1min_*.csv"
+  timeframe: 5min              # 1min, 2min, 5min, 10min, 15min, 1h, 4h
+  session_start: "09:15"
+  square_off_time: "15:00"
+  start_date: null             # e.g. "2017-01-01"; null = all available data
+  end_date: null
+  synthetic_days: 400          # used only when source = synthetic
+  synthetic_seed: 7
+
+costs:
+  initial_balance: 10000
+  rupees_per_point: 1
+  cost_points_per_trade: 1.5   # deducted once per completed round trip
+
+backtest:
+  stop_loss_pct: 0.5           # % of entry price; null disables
+  target_r_multiple: 1.5       # null disables
+  max_hold_bars: 60            # null disables
+  trade_direction: both        # both | long | short
+
+walk_forward:
+  train_months: 18
+  test_months: 3
+  step_months: 3
+  expanding: false
+  purge_bars: 60               # bars removed between train end and test start
+  min_train_bars: 300
+  inner_val_frac: 0.25         # last fraction of each train window = inner validation
+
+combination:
+  mode: weighted               # weighted = conviction score S = sum(w_i * entry_dir_i) vs thresholds
+                               # and = every component agrees; vote = threshold count (legacy)
+  weights: {}                  # optional {indicator_id: weight}; overrides the fit-derived weight for that indicator
+  buy_threshold: 0.30          # weighted: long when S >= buy_threshold
+  sell_threshold: -0.30        # weighted: short when S <= sell_threshold
+  vote_threshold: 1            # vote mode: minimum count of agreeing strategies (capped at k)
+  vote_fraction: null          # if set (0-1), threshold = ceil(fraction * k); overrides vote_threshold
+  exit_mode: weighted          # weighted = exit when sum(w_i * exit_i) >= exit_threshold
+                               # any = any component exit; majority = more than half fire
+  exit_threshold: 0.50         # weighted exit conviction threshold
+
+objective:
+  # Agent 2 primary objective (Profit Factor based). Kept separate from any feature-selection statistic.
+  min_trades: 30
+  pf_cap: 10.0                 # caps infinite / extreme profit factors
+  shrink_k: 30                 # PF is shrunk toward 1 by n / (n + shrink_k)
+  complexity_penalty: 0.001    # per selected indicator
+  drawdown_weight: 0.1         # penalises max drawdown relative to gross profit
+  # Statistical reliability: reject candidates whose win-rate lower bound is too low, and penalise width.
+  min_wilson_lower: 0.40       # Wilson 95% lower bound of win rate must reach this, else LOW_WILSON_LOWER
+  wilson_width_weight: 0.15    # score -= weight * (Wilson upper - lower)
+  # Regime robustness: penalise candidates that fail (PF < 1) in too many market regimes.
+  regime_penalty: 0.10         # score -= penalty * failing regime count, when count > max_failing_regimes
+  max_failing_regimes: 1
+  regime_min_trades: 5         # a regime is active only with at least this many tagged trades
+  regime_adx_threshold: 25     # trending when ADX_14 > this
+  regime_chop_threshold: 61.8  # sideways when CHOP_14 > this (and not trending)
+  regime_vol_quantile: 0.75    # volatile when ATRP_14 > its trailing quantile at this level
+  regime_atr_window: 750       # trailing bars for the ATR quantile (causal: past and current bar only)
+
+search:
+  max_features: null           # null = no fixed cap; limited only by available indicators
+  max_iters: 40
+  max_evals: 5000
+  patience: 3
+  min_gain: 0.0001
+  max_correlation: 0.70        # SFFS skips a candidate whose entry-signal |Pearson rho| with a member exceeds this
+
+individual:
+  min_trades: 30               # Agent 1 PASS threshold for performance status
+  max_strategies: null         # null = all catalogue strategies; a number limits Agent 1 (smoke/tests)
+
+groups: [A, B, C, D, E]

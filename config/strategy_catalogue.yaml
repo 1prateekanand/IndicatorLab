@@ -1,0 +1,313 @@
+# Strategy catalogue: transcribed from source_material/Indicator___Strategy.docx and
+# source_material/final_list_of_intraday_indicators.docx (Groups A-E only).
+#
+# RULE DSL (parsed by src/lgi/strategies/dsl.py; never executed as Python):
+#   Atoms        cross_above(X,Y) cross_below(X,Y) above(X,Y) below(X,Y)
+#                rising(X,n) falling(X,n)            last n bar-to-bar changes all up / down
+#                flip_to(X,v)                         X == v now and X != v on previous bar
+#                is(X,v)  consec(X,v,n)               X == v now / for the last n bars
+#                after_below(X,Y,n) after_above(X,Y,n)  all of the previous n bars X < Y / X > Y
+#                breaks_high(X,n) breaks_low(X,n)     X now > max / < min of previous n bars
+#                rise_by(X,d,n)                       X - min(X over last n+1 bars) >= d
+#                drop_from_peak(X,d,n)                max(X over last n+1 bars) - X >= d
+#                touch(X)                             low <= X <= high on this bar
+#                zero(X)                              |X| <= 1e-9
+#                bull_candle bear_candle              close > open / close < open
+#   Combinators  lag1(expr)  recent(expr,n)  (any true in last n bars, incl. now)
+#                expr AND expr ...   expr OR expr ...   ( ... )
+#   Series names are columns produced by src/lgi/indicators/library.py. Numbers are literals.
+#
+# SIDE (per entry):   long | short | follow (sign of close - previous close)
+#                     follow_candle (sign of close - open) | slope (sign of LRS_20)
+#                     momentum (sign of TTM_MOM)
+# EXIT ("any" applies to either open side; long/short makes the exit side-specific).
+#
+# Interpretation notes are in field n. Where the source lists only long rules, only long
+# rules are written (no invented short mirror). Ineligible items record the reason.
+
+catalogue_version: 1
+
+indicators:
+  # ---------------- Group A - Trend strength and direction ----------------
+  - {id: ADX, group: A, name: "ADX (Average Directional Index)", status: eligible}
+  - {id: PDI, group: A, name: "+DI (Positive Directional Indicator)", status: eligible}
+  - {id: MDI, group: A, name: "-DI (Negative Directional Indicator)", status: eligible}
+  - {id: SUPERTREND, group: A, name: "Supertrend", status: eligible}
+  - {id: EMA20, group: A, name: "EMA 20", status: eligible}
+  - {id: EMA50, group: A, name: "EMA 50", status: eligible}
+  - {id: LRS, group: A, name: "Linear Regression Slope", status: eligible}
+  - {id: HEIKIN_ASHI, group: A, name: "Heikin-Ashi", status: eligible}
+  - {id: CHANDELIER, group: A, name: "Chandelier Exit", status: eligible}
+  - {id: EMA9_21, group: A, name: "EMA 9/21 Crossover", status: eligible}
+  # ---------------- Group B - Momentum ----------------
+  - {id: RSI, group: B, name: "RSI (14)", status: eligible}
+  - {id: MACD, group: B, name: "MACD (12,26,9)", status: eligible}
+  - {id: ROC, group: B, name: "ROC (12)", status: eligible}
+  - {id: ELDER, group: B, name: "Elder Impulse System", status: eligible}
+  - {id: STOCH_RSI, group: B, name: "Stochastic RSI", status: eligible}
+  # ---------------- Group C - Volatility and sideways detection ----------------
+  - {id: ATR_PCT, group: C, name: "ATR Percentage", status: eligible}
+  - {id: BB_BANDWIDTH, group: C, name: "Bollinger Bandwidth", status: eligible}
+  - {id: CHOPPINESS, group: C, name: "Choppiness Index", status: eligible}
+  - {id: KER, group: C, name: "Kaufman Efficiency Ratio", status: eligible}
+  - {id: KELTNER_TTM, group: C, name: "Keltner Channels and TTM Squeeze", status: eligible}
+  # ---------------- Group D - Volume and money flow ----------------
+  - {id: VWAP, group: D, name: "VWAP (session)", status: eligible}
+  - {id: VWAP_BANDS, group: D, name: "VWAP Standard Deviation Bands", status: eligible}
+  - {id: CMF, group: D, name: "Chaikin Money Flow (20)", status: eligible}
+  - {id: VOL_OSC, group: D, name: "Volume Oscillator (5,20)", status: eligible}
+  - {id: REL_VOL, group: D, name: "Relative Volume (20)", status: eligible}
+  - {id: MFI, group: D, name: "Money Flow Index (14)", status: eligible}
+  - {id: OBV, group: D, name: "On-Balance Volume (optional in source)", status: eligible}
+  - {id: CUM_DELTA, group: D, name: "Cumulative Delta", status: ineligible, reason: "Requires tick-level or bid/ask data; OHLCV cannot compute it."}
+  # ---------------- Group E - Price structure and participation ----------------
+  - {id: CPR, group: E, name: "Central Pivot Range", status: eligible}
+  - {id: PDHL, group: E, name: "Previous Day High/Low", status: eligible}
+  - {id: ORB, group: E, name: "Opening Range High/Low (15 min)", status: eligible}
+  - {id: IB, group: E, name: "Initial Balance (60 min)", status: eligible}
+  - {id: LR_R2, group: E, name: "Linear Regression R-squared", status: eligible}
+  - {id: FIBONACCI, group: E, name: "Fibonacci Retracement", status: eligible}
+  - {id: CAMARILLA, group: E, name: "Camarilla Pivots", status: eligible}
+  - {id: PWHL, group: E, name: "Previous Week High/Low", status: eligible}
+  - {id: GAP, group: E, name: "Gap Analysis", status: eligible}
+  - {id: MARKET_PROFILE_POC, group: E, name: "Market Profile / POC", status: ineligible, reason: "Source specifies futures volume-at-price profile; not available from index OHLCV."}
+  - {id: VALUE_AREA, group: E, name: "Value Area High/Low", status: ineligible, reason: "Source specifies futures market-profile data; not available from index OHLCV."}
+
+strategies:
+  # ============================ GROUP A ============================
+  - {id: ADX_1, ind: ADX, v: 1, e: [["cross_above(ADX_14,20)", "follow"]], x: [["cross_below(ADX_14,20)", "any"]]}
+  - {id: ADX_2, ind: ADX, v: 2, e: [["cross_above(ADX_14,25)", "follow"]], x: [["cross_below(ADX_14,20)", "any"]]}
+  - {id: ADX_3, ind: ADX, v: 3, e: [["above(ADX_14,25) AND rising(ADX_14,2)", "follow"]], x: [["falling(ADX_14,2)", "any"]]}
+  - {id: ADX_4, ind: ADX, v: 4, e: [["cross_above(ADX_14,30)", "follow"]], x: [["cross_below(ADX_14,25)", "any"]]}
+  - {id: ADX_5, ind: ADX, v: 5, e: [["rise_by(ADX_14,5,3)", "follow"]], x: [["drop_from_peak(ADX_14,5,10)", "any"]], n: "Peak window 10 bars (source says recent peak)."}
+
+  - {id: PDI_1, ind: PDI, v: 1, e: [["cross_above(PDI_14,MDI_14)", "long"]], x: [["cross_below(PDI_14,MDI_14)", "any"]]}
+  - {id: PDI_2, ind: PDI, v: 2, e: [["cross_above(PDI_14,20)", "long"]], x: [["cross_below(PDI_14,20)", "any"]]}
+  - {id: PDI_3, ind: PDI, v: 3, e: [["above(PDI_14,25) AND rising(PDI_14,1)", "long"]], x: [["cross_below(PDI_14,20)", "any"]]}
+  - {id: PDI_4, ind: PDI, v: 4, e: [["cross_above(PDI_14,30)", "long"]], x: [["cross_below(PDI_14,25)", "any"]]}
+  - {id: PDI_5, ind: PDI, v: 5, e: [["breaks_high(PDI_14,5)", "long"]], x: [["breaks_low(PDI_14,5)", "any"]]}
+
+  - {id: MDI_1, ind: MDI, v: 1, e: [["cross_above(MDI_14,PDI_14)", "short"]], x: [["cross_below(MDI_14,PDI_14)", "any"]]}
+  - {id: MDI_2, ind: MDI, v: 2, e: [["cross_above(MDI_14,20)", "short"]], x: [["cross_below(MDI_14,20)", "any"]]}
+  - {id: MDI_3, ind: MDI, v: 3, e: [["above(MDI_14,25) AND rising(MDI_14,1)", "short"]], x: [["cross_below(MDI_14,20)", "any"]]}
+  - {id: MDI_4, ind: MDI, v: 4, e: [["cross_above(MDI_14,30)", "short"]], x: [["cross_below(MDI_14,25)", "any"]]}
+  - {id: MDI_5, ind: MDI, v: 5, e: [["breaks_high(MDI_14,5)", "short"]], x: [["breaks_low(MDI_14,5)", "any"]]}
+
+  - {id: SUPERTREND_1, ind: SUPERTREND, v: 1, e: [["flip_to(ST_DIR,1)", "long"]], x: [["flip_to(ST_DIR,-1)", "any"]], n: "Source describes bullish side only; long-only."}
+  - {id: SUPERTREND_2, ind: SUPERTREND, v: 2, e: [["above(close,ST_LINE) AND is(ST_DIR,1)", "long"]], x: [["below(close,ST_LINE)", "any"]]}
+  - {id: SUPERTREND_3, ind: SUPERTREND, v: 3, e: [["lag1(flip_to(ST_DIR,1)) AND bull_candle", "long"]], x: [["flip_to(ST_DIR,-1)", "any"]]}
+  - {id: SUPERTREND_4, ind: SUPERTREND, v: 4, e: [["touch(ST_LINE) AND is(ST_DIR,1) AND bull_candle", "long"]], x: [["below(close,ST_LINE)", "any"]]}
+  - {id: SUPERTREND_5, ind: SUPERTREND, v: 5, e: [["breaks_high(high,1) AND is(ST_DIR,1)", "long"]], x: [["flip_to(ST_DIR,-1)", "any"]]}
+
+  - {id: EMA20_1, ind: EMA20, v: 1, e: [["cross_above(close,EMA20)", "long"]], x: [["cross_below(close,EMA20)", "any"]]}
+  - {id: EMA20_2, ind: EMA20, v: 2, e: [["touch(EMA20) AND bull_candle", "long"]], x: [["below(close,EMA20)", "any"]]}
+  - {id: EMA20_3, ind: EMA20, v: 3, e: [["flip_to(EMA20_SLOPE,1) AND above(close,EMA20)", "long"]], x: [["flip_to(EMA20_SLOPE,-1)", "any"]]}
+  - {id: EMA20_4, ind: EMA20, v: 4, e: [["breaks_high(close,5) AND above(close,EMA20)", "long"]], x: [["below(close,EMA20)", "any"]]}
+  - {id: EMA20_5, ind: EMA20, v: 5, e: [["cross_above(close,EMA20) AND after_below(close,EMA20,3)", "long"]], x: [["below(close,EMA20)", "any"]], n: "Reclaim after 3 bars below."}
+
+  - {id: EMA50_1, ind: EMA50, v: 1, e: [["cross_above(close,EMA50)", "long"]], x: [["cross_below(close,EMA50)", "any"]]}
+  - {id: EMA50_2, ind: EMA50, v: 2, e: [["touch(EMA50) AND bull_candle", "long"]], x: [["below(close,EMA50)", "any"]]}
+  - {id: EMA50_3, ind: EMA50, v: 3, e: [["flip_to(EMA50_SLOPE,1)", "long"]], x: [["flip_to(EMA50_SLOPE,-1)", "any"]]}
+  - {id: EMA50_4, ind: EMA50, v: 4, e: [["breaks_high(close,10) AND above(close,EMA50)", "long"]], x: [["below(close,EMA50)", "any"]]}
+  - {id: EMA50_5, ind: EMA50, v: 5, e: [["cross_above(close,EMA50) AND after_below(close,EMA50,5)", "long"]], x: [["below(close,EMA50)", "any"]], n: "Bearish period = 5 bars."}
+
+  - {id: LRS_1, ind: LRS, v: 1, e: [["cross_above(LRS_20,0)", "long"]], x: [["cross_below(LRS_20,0)", "any"]]}
+  - {id: LRS_2, ind: LRS, v: 2, e: [["cross_above(LRS_20,0.05)", "long"]], x: [["cross_below(LRS_20,0)", "any"]], n: "Slope in index points per bar (not normalised); see README."}
+  - {id: LRS_3, ind: LRS, v: 3, e: [["cross_below(LRS_20,-0.05)", "short"]], x: [["cross_above(LRS_20,0)", "any"]]}
+  - {id: LRS_4, ind: LRS, v: 4, e: [["cross_above(LRS_20,0) AND after_below(LRS_20,0,3)", "long"]], x: [["cross_below(LRS_20,0)", "any"]]}
+  - {id: LRS_5, ind: LRS, v: 5, e: [["breaks_high(LRS_20,10)", "long"]], x: [["below(LRS_20,LRS_MA5)", "any"]]}
+
+  - {id: HEIKIN_ASHI_1, ind: HEIKIN_ASHI, v: 1, e: [["flip_to(HA_COLOR,1)", "long"]], x: [["flip_to(HA_COLOR,-1)", "any"]]}
+  - {id: HEIKIN_ASHI_2, ind: HEIKIN_ASHI, v: 2, e: [["consec(HA_COLOR,1,2)", "long"]], x: [["consec(HA_COLOR,-1,2)", "any"]]}
+  - {id: HEIKIN_ASHI_3, ind: HEIKIN_ASHI, v: 3, e: [["is(HA_COLOR,1) AND zero(HA_LOWW)", "long"]], x: [["is(HA_COLOR,-1) AND zero(HA_UPW)", "any"]]}
+  - {id: HEIKIN_ASHI_4, ind: HEIKIN_ASHI, v: 4, e: [["lag1(is(HA_SMALL,1)) AND is(HA_COLOR,1)", "long"]], x: [["flip_to(HA_COLOR,-1)", "any"]], n: "Small body = body < 20% of range."}
+  - {id: HEIKIN_ASHI_5, ind: HEIKIN_ASHI, v: 5, e: [["consec(HA_COLOR,1,3)", "long"]], x: [["flip_to(HA_COLOR,-1)", "any"]]}
+
+  - {id: CHANDELIER_1, ind: CHANDELIER, v: 1, e: [["above(close,CE_LONG)", "long"]], x: [["below(close,CE_LONG)", "any"]]}
+  - {id: CHANDELIER_2, ind: CHANDELIER, v: 2, e: [["below(close,CE_SHORT)", "short"]], x: [["above(close,CE_SHORT)", "any"]]}
+  - {id: CHANDELIER_3, ind: CHANDELIER, v: 3, e: [["flip_to(CE_DIR,1)", "long"]], x: [["flip_to(CE_DIR,-1)", "any"]]}
+  - {id: CHANDELIER_4, ind: CHANDELIER, v: 4, e: [["cross_above(close,CE_LONG)", "long"]], x: [["cross_below(close,CE_LONG)", "any"]]}
+  - {id: CHANDELIER_5, ind: CHANDELIER, v: 5, e: [["touch(CE_LONG) AND bull_candle", "long"]], x: [["below(close,CE_LONG)", "any"]]}
+
+  - {id: EMA9_21_1, ind: EMA9_21, v: 1, e: [["cross_above(EMA9,EMA21)", "long"]], x: [["cross_below(EMA9,EMA21)", "any"]]}
+  - {id: EMA9_21_2, ind: EMA9_21, v: 2, e: [["lag1(cross_above(EMA9,EMA21)) AND bull_candle", "long"]], x: [["cross_below(EMA9,EMA21)", "any"]]}
+  - {id: EMA9_21_3, ind: EMA9_21, v: 3, e: [["cross_above(EMA9,EMA21) AND after_below(close,EMA21,3)", "long"]], x: [["below(close,EMA21)", "any"]], n: "Pullback = close below EMA21 for 3 bars."}
+  - {id: EMA9_21_4, ind: EMA9_21, v: 4, e: [["above(EMA9,EMA21) AND breaks_high(close,5)", "long"]], x: [["cross_below(EMA9,EMA21)", "any"]]}
+  - {id: EMA9_21_5, ind: EMA9_21, v: 5, e: [["cross_below(EMA9,EMA21)", "short"]], x: [["cross_above(EMA9,EMA21)", "any"]]}
+
+  # ============================ GROUP B ============================
+  - {id: RSI_1, ind: RSI, v: 1, e: [["cross_above(RSI_14,30)", "long"]], x: [["cross_below(RSI_14,70)", "any"]]}
+  - {id: RSI_2, ind: RSI, v: 2, e: [["cross_above(RSI_14,30)", "long"]], x: [["cross_below(RSI_14,50)", "any"]]}
+  - {id: RSI_3, ind: RSI, v: 3, e: [["cross_above(RSI_14,20)", "long"]], x: [["cross_above(RSI_14,60)", "any"]]}
+  - {id: RSI_4, ind: RSI, v: 4, e: [["cross_above(RSI_14,50)", "long"], ["cross_below(RSI_14,50)", "short"]], x: [["cross_below(RSI_14,50)", "long"], ["cross_above(RSI_14,50)", "short"]]}
+  - {id: RSI_5, ind: RSI, v: 5, e: [["cross_above(RSI_14,30) AND after_below(RSI_14,30,10)", "long"]], x: [["cross_below(RSI_14,50)", "any"]], n: "Oversold recovery: 10-bar lookback below 30."}
+
+  - {id: MACD_1, ind: MACD, v: 1, e: [["cross_above(MACD,MACD_SIG)", "long"]], x: [["cross_below(MACD,MACD_SIG)", "any"]]}
+  - {id: MACD_2, ind: MACD, v: 2, e: [["cross_above(MACD_HIST,0)", "long"]], x: [["cross_below(MACD_HIST,0)", "any"]]}
+  - {id: MACD_3, ind: MACD, v: 3, e: [["cross_above(MACD,0)", "long"]], x: [["cross_below(MACD,0)", "any"]]}
+  - {id: MACD_4, ind: MACD, v: 4, e: [["rising(MACD_HIST,2) AND above(MACD_HIST,0)", "long"]], x: [["below(MACD_HIST,0)", "any"]]}
+  - {id: MACD_5, ind: MACD, v: 5, e: [["cross_below(MACD,MACD_SIG)", "short"]], x: [["cross_above(MACD,MACD_SIG)", "any"]]}
+
+  - {id: ROC_1, ind: ROC, v: 1, e: [["cross_above(ROC_12,0)", "long"]], x: [["cross_below(ROC_12,0)", "any"]], n: "ROC in percent units."}
+  - {id: ROC_2, ind: ROC, v: 2, e: [["cross_above(ROC_12,0.20)", "long"]], x: [["below(ROC_12,0)", "any"]]}
+  - {id: ROC_3, ind: ROC, v: 3, e: [["cross_below(ROC_12,-0.20)", "short"]], x: [["cross_above(ROC_12,0)", "any"]]}
+  - {id: ROC_4, ind: ROC, v: 4, e: [["breaks_high(ROC_12,10) AND above(ROC_12,0)", "long"]], x: [["cross_below(ROC_12,0)", "any"]]}
+  - {id: ROC_5, ind: ROC, v: 5, e: [["cross_above(ROC_12,0) AND after_below(ROC_12,0,3)", "long"]], x: [["cross_below(ROC_12,0)", "any"]]}
+
+  - {id: ELDER_1, ind: ELDER, v: 1, e: [["flip_to(ELDER,1)", "long"]], x: [["flip_to(ELDER,-1)", "any"]], n: "ELDER state: 1 green, 0 blue, -1 red."}
+  - {id: ELDER_2, ind: ELDER, v: 2, e: [["consec(ELDER,1,2)", "long"]], x: [["consec(ELDER,-1,2)", "any"]]}
+  - {id: ELDER_3, ind: ELDER, v: 3, e: [["flip_to(ELDER,1) AND after_below(ELDER,1,3)", "long"]], x: [["flip_to(ELDER,-1)", "any"]]}
+  - {id: ELDER_4, ind: ELDER, v: 4, e: [["flip_to(ELDER,-1)", "short"]], x: [["flip_to(ELDER,1)", "any"]]}
+  - {id: ELDER_5, ind: ELDER, v: 5, e: [["consec(ELDER,-1,3)", "short"]], x: [["flip_to(ELDER,1)", "any"]]}
+
+  - {id: STOCH_RSI_1, ind: STOCH_RSI, v: 1, e: [["cross_above(STK,STD) AND below(STK,20)", "long"]], x: [["cross_below(STK,STD) AND above(STK,80)", "any"]]}
+  - {id: STOCH_RSI_2, ind: STOCH_RSI, v: 2, e: [["cross_below(STK,STD) AND above(STK,80)", "short"]], x: [["cross_above(STK,STD) AND below(STK,20)", "any"]]}
+  - {id: STOCH_RSI_3, ind: STOCH_RSI, v: 3, e: [["cross_above(STK,20)", "long"]], x: [["cross_below(STK,50)", "any"]]}
+  - {id: STOCH_RSI_4, ind: STOCH_RSI, v: 4, e: [["cross_below(STK,80)", "short"]], x: [["cross_above(STK,50)", "any"]]}
+  - {id: STOCH_RSI_5, ind: STOCH_RSI, v: 5, e: [["cross_above(STK,STD) AND after_below(STK,20,3) AND after_below(STD,20,3)", "long"]], x: [["cross_below(STK,STD) AND after_above(STK,80,3) AND after_above(STD,80,3)", "any"]]}
+
+  # ============================ GROUP C ============================
+  - {id: ATR_PCT_1, ind: ATR_PCT, v: 1, e: [["cross_above(ATRP_14,ATRP_MA10)", "follow"]], x: [["cross_below(ATRP_14,ATRP_MA10)", "any"]]}
+  - {id: ATR_PCT_2, ind: ATR_PCT, v: 2, e: [["cross_above(ATRP_14,0.15)", "follow"]], x: [["cross_below(ATRP_14,0.10)", "any"]]}
+  - {id: ATR_PCT_3, ind: ATR_PCT, v: 3, e: [["rising(ATRP_14,3)", "follow"]], x: [["falling(ATRP_14,2)", "any"]]}
+  - {id: ATR_PCT_4, ind: ATR_PCT, v: 4, e: [["breaks_high(ATRP_14,20)", "follow"]], x: [["cross_below(ATRP_14,ATRP_MA10)", "any"]]}
+  - {id: ATR_PCT_5, ind: ATR_PCT, v: 5, e: [["lag1(breaks_low(ATRP_14,20)) AND rising(ATRP_14,1)", "follow"]], x: [["falling(ATRP_14,2)", "any"]]}
+
+  - {id: BB_BANDWIDTH_1, ind: BB_BANDWIDTH, v: 1, e: [["breaks_high(BBW_20,20)", "follow"]], x: [["cross_below(BBW_20,BBW_MA10)", "any"]]}
+  - {id: BB_BANDWIDTH_2, ind: BB_BANDWIDTH, v: 2, e: [["rising(BBW_20,3)", "follow"]], x: [["falling(BBW_20,2)", "any"]]}
+  - {id: BB_BANDWIDTH_3, ind: BB_BANDWIDTH, v: 3, e: [["lag1(breaks_low(BBW_20,20)) AND rising(BBW_20,1)", "follow"]], x: [["cross_below(BBW_20,BBW_MA10)", "any"]]}
+  - {id: BB_BANDWIDTH_4, ind: BB_BANDWIDTH, v: 4, e: [["rising(BBW_20,1) AND above(close,BB_UP)", "long"]], x: [["below(close,BB_MID)", "any"]]}
+  - {id: BB_BANDWIDTH_5, ind: BB_BANDWIDTH, v: 5, e: [["rising(BBW_20,1) AND below(close,BB_LO)", "short"]], x: [["above(close,BB_MID)", "any"]]}
+
+  - {id: CHOPPINESS_1, ind: CHOPPINESS, v: 1, e: [["cross_below(CHOP_14,50)", "follow"]], x: [["cross_above(CHOP_14,50)", "any"]], n: "Choppiness has no direction; side = price direction (follow)."}
+  - {id: CHOPPINESS_2, ind: CHOPPINESS, v: 2, e: [["cross_below(CHOP_14,38.2)", "follow"]], x: [["cross_above(CHOP_14,50)", "any"]]}
+  - {id: CHOPPINESS_3, ind: CHOPPINESS, v: 3, e: [["falling(CHOP_14,3) AND below(CHOP_14,50)", "follow"]], x: [["rising(CHOP_14,2)", "any"]]}
+  - {id: CHOPPINESS_4, ind: CHOPPINESS, v: 4, e: [["cross_below(CHOP_14,50) AND recent(cross_above(CHOP_14,61.8),10)", "follow"]], x: [["cross_above(CHOP_14,50)", "any"]], n: "Stand-aside state: 10-bar memory of a cross above 61.8."}
+  - {id: CHOPPINESS_5, ind: CHOPPINESS, v: 5, e: [["cross_below(CHOP_14,38.2) AND recent(cross_above(CHOP_14,61.8),10)", "follow"]], x: [["cross_above(CHOP_14,50)", "any"]], n: "Source asks for direction of 10-bar range breakout; approximated by price direction."}
+
+  - {id: KER_1, ind: KER, v: 1, e: [["cross_above(KER_10,0.30)", "follow"]], x: [["cross_below(KER_10,0.20)", "any"]], n: "KER lookback 10 bars (source does not specify)."}
+  - {id: KER_2, ind: KER, v: 2, e: [["cross_above(KER_10,0.40)", "follow"]], x: [["cross_below(KER_10,0.30)", "any"]]}
+  - {id: KER_3, ind: KER, v: 3, e: [["rising(KER_10,3) AND above(KER_10,0.30)", "follow"]], x: [["falling(KER_10,2)", "any"]]}
+  - {id: KER_4, ind: KER, v: 4, e: [["cross_above(KER_10,0.50) AND (breaks_high(close,10) OR breaks_low(close,10))", "follow"]], x: [["cross_below(KER_10,0.30)", "any"]]}
+  - {id: KER_5, ind: KER, v: 5, e: [["cross_above(KER_10,0.30) AND after_below(KER_10,0.20,3)", "follow"]], x: [["cross_below(KER_10,0.20)", "any"]]}
+
+  - {id: KELTNER_TTM_1, ind: KELTNER_TTM, v: 1, e: [["is(TTM_REL,1) AND above(close,KC_UP)", "long"]], x: [["below(close,KC_MID)", "any"]]}
+  - {id: KELTNER_TTM_2, ind: KELTNER_TTM, v: 2, e: [["is(TTM_REL,1) AND below(close,KC_LO)", "short"]], x: [["above(close,KC_MID)", "any"]]}
+  - {id: KELTNER_TTM_3, ind: KELTNER_TTM, v: 3, e: [["is(TTM_REL,1)", "momentum"]], x: [["cross_above(TTM_MOM,0) OR cross_below(TTM_MOM,0)", "any"]], n: "Direction = sign of TTM momentum on the release bar."}
+  - {id: KELTNER_TTM_4, ind: KELTNER_TTM, v: 4, e: [["recent(is(TTM_REL,1),3) AND cross_above(close,KC_UP)", "long"]], x: [["below(close,KC_UP)", "any"]]}
+  - {id: KELTNER_TTM_5, ind: KELTNER_TTM, v: 5, e: [["recent(is(TTM_REL,1),3) AND cross_below(close,KC_LO)", "short"]], x: [["above(close,KC_LO)", "any"]]}
+
+  # ============================ GROUP D ============================
+  - {id: VWAP_1, ind: VWAP, v: 1, e: [["cross_above(close,VWAP)", "long"]], x: [["cross_below(close,VWAP)", "any"]]}
+  - {id: VWAP_2, ind: VWAP, v: 2, e: [["cross_below(close,VWAP)", "short"]], x: [["cross_above(close,VWAP)", "any"]]}
+  - {id: VWAP_3, ind: VWAP, v: 3, e: [["after_above(close,VWAP,2) AND touch(VWAP) AND bull_candle", "long"]], x: [["below(close,VWAP)", "any"]]}
+  - {id: VWAP_4, ind: VWAP, v: 4, e: [["after_below(close,VWAP,2) AND touch(VWAP) AND bear_candle", "short"]], x: [["above(close,VWAP)", "any"]]}
+  - {id: VWAP_5, ind: VWAP, v: 5, e: [["cross_above(close,VWAP) AND after_below(close,VWAP,3)", "long"]], x: [["cross_below(close,VWAP)", "any"]]}
+
+  - {id: VWAP_BANDS_1, ind: VWAP_BANDS, v: 1, e: [["cross_above(close,VWAP_UP1)", "long"]], x: [["cross_below(close,VWAP)", "any"]]}
+  - {id: VWAP_BANDS_2, ind: VWAP_BANDS, v: 2, e: [["cross_below(close,VWAP_LO1)", "short"]], x: [["cross_above(close,VWAP)", "any"]]}
+  - {id: VWAP_BANDS_3, ind: VWAP_BANDS, v: 3, e: [["recent(touch(VWAP_LO2),3) AND cross_above(close,VWAP_LO1)", "long"]], x: [["below(close,VWAP_LO2)", "any"]]}
+  - {id: VWAP_BANDS_4, ind: VWAP_BANDS, v: 4, e: [["recent(touch(VWAP_UP2),3) AND cross_below(close,VWAP_UP1)", "short"]], x: [["above(close,VWAP_UP2)", "any"]]}
+  - {id: VWAP_BANDS_5, ind: VWAP_BANDS, v: 5, e: [["cross_above(close,VWAP_UP2)", "long"]], x: [["cross_below(close,VWAP_UP1)", "any"]]}
+
+  - {id: CMF_1, ind: CMF, v: 1, e: [["cross_above(CMF_20,0)", "long"]], x: [["cross_below(CMF_20,0)", "any"]]}
+  - {id: CMF_2, ind: CMF, v: 2, e: [["cross_below(CMF_20,0)", "short"]], x: [["cross_above(CMF_20,0)", "any"]]}
+  - {id: CMF_3, ind: CMF, v: 3, e: [["cross_above(CMF_20,0.10)", "long"]], x: [["below(CMF_20,0)", "any"]]}
+  - {id: CMF_4, ind: CMF, v: 4, e: [["cross_below(CMF_20,-0.10)", "short"]], x: [["above(CMF_20,0)", "any"]]}
+  - {id: CMF_5, ind: CMF, v: 5, e: [["rising(CMF_20,3) AND above(CMF_20,0)", "long"]], x: [["below(CMF_20,0)", "any"]]}
+
+  - {id: VOL_OSC_1, ind: VOL_OSC, v: 1, e: [["cross_above(VOL_OSC,0)", "follow_candle"]], x: [["cross_below(VOL_OSC,0)", "any"]]}
+  - {id: VOL_OSC_2, ind: VOL_OSC, v: 2, e: [["cross_below(VOL_OSC,0)", "follow_candle"]], x: [["cross_above(VOL_OSC,0)", "any"]]}
+  - {id: VOL_OSC_3, ind: VOL_OSC, v: 3, e: [["cross_above(VOL_OSC,10)", "follow_candle"]], x: [["below(VOL_OSC,0)", "any"]]}
+  - {id: VOL_OSC_4, ind: VOL_OSC, v: 4, e: [["cross_above(VOL_OSC,20)", "follow_candle"]], x: [["below(VOL_OSC,10)", "any"]]}
+  - {id: VOL_OSC_5, ind: VOL_OSC, v: 5, e: [["breaks_high(VOL_OSC,10) AND above(VOL_OSC,0)", "follow_candle"]], x: [["below(VOL_OSC,0)", "any"]]}
+
+  - {id: REL_VOL_1, ind: REL_VOL, v: 1, e: [["cross_above(RVOL_20,1.5)", "follow_candle"]], x: [["below(RVOL_20,1.0)", "any"]]}
+  - {id: REL_VOL_2, ind: REL_VOL, v: 2, e: [["cross_above(RVOL_20,2.0)", "follow_candle"]], x: [["below(RVOL_20,1.0)", "any"]]}
+  - {id: REL_VOL_3, ind: REL_VOL, v: 3, e: [["lag1(cross_above(RVOL_20,1.5)) AND above(RVOL_20,1.5)", "follow_candle"]], x: [["below(RVOL_20,1.0)", "any"]]}
+  - {id: REL_VOL_4, ind: REL_VOL, v: 4, e: [["breaks_high(RVOL_20,20)", "follow_candle"]], x: [["below(RVOL_20,1.0)", "any"]]}
+  - {id: REL_VOL_5, ind: REL_VOL, v: 5, e: [["rising(RVOL_20,3) AND above(RVOL_20,1.5)", "follow_candle"]], x: [["falling(RVOL_20,2)", "any"]]}
+
+  - {id: MFI_1, ind: MFI, v: 1, e: [["cross_above(MFI_14,20)", "long"]], x: [["cross_below(MFI_14,50)", "any"]]}
+  - {id: MFI_2, ind: MFI, v: 2, e: [["cross_below(MFI_14,80)", "short"]], x: [["cross_above(MFI_14,50)", "any"]]}
+  - {id: MFI_3, ind: MFI, v: 3, e: [["cross_above(MFI_14,50)", "long"]], x: [["cross_below(MFI_14,50)", "any"]]}
+  - {id: MFI_4, ind: MFI, v: 4, e: [["cross_above(MFI_14,30) AND after_below(MFI_14,20,5)", "long"]], x: [["cross_below(MFI_14,50)", "any"]]}
+  - {id: MFI_5, ind: MFI, v: 5, e: [["cross_below(MFI_14,70) AND after_above(MFI_14,80,5)", "short"]], x: [["cross_above(MFI_14,50)", "any"]]}
+
+  - {id: OBV_1, ind: OBV, v: 1, e: [["cross_above(OBV,OBV_MA20)", "long"]], x: [["cross_below(OBV,OBV_MA20)", "any"]], n: "OBV resets each session (no overnight carry)."}
+  - {id: OBV_2, ind: OBV, v: 2, e: [["cross_below(OBV,OBV_MA20)", "short"]], x: [["cross_above(OBV,OBV_MA20)", "any"]]}
+  - {id: OBV_3, ind: OBV, v: 3, e: [["breaks_high(OBV,20)", "long"]], x: [["breaks_low(OBV,10)", "any"]]}
+  - {id: OBV_4, ind: OBV, v: 4, e: [["breaks_low(OBV,20)", "short"]], x: [["breaks_high(OBV,10)", "any"]]}
+  - {id: OBV_5, ind: OBV, v: 5, status: ineligible, reason: "Divergence (OBV higher low vs price lower low) needs swing-confirmation rules the source does not define; not implemented."}
+
+  - {id: CUM_DELTA_1, ind: CUM_DELTA, v: 1, status: ineligible, reason: "Requires tick-level or bid/ask volume."}
+  - {id: CUM_DELTA_2, ind: CUM_DELTA, v: 2, status: ineligible, reason: "Requires tick-level or bid/ask volume."}
+  - {id: CUM_DELTA_3, ind: CUM_DELTA, v: 3, status: ineligible, reason: "Requires tick-level or bid/ask volume."}
+  - {id: CUM_DELTA_4, ind: CUM_DELTA, v: 4, status: ineligible, reason: "Requires tick-level or bid/ask volume."}
+  - {id: CUM_DELTA_5, ind: CUM_DELTA, v: 5, status: ineligible, reason: "Requires tick-level or bid/ask volume."}
+
+  # ============================ GROUP E ============================
+  - {id: CPR_1, ind: CPR, v: 1, e: [["cross_above(close,CPR_TC)", "long"]], x: [["cross_below(close,CPR_P)", "any"]]}
+  - {id: CPR_2, ind: CPR, v: 2, e: [["cross_below(close,CPR_BC)", "short"]], x: [["cross_above(close,CPR_P)", "any"]]}
+  - {id: CPR_3, ind: CPR, v: 3, e: [["above(open,CPR_TC) AND touch(CPR_TC) AND bull_candle", "long"]], x: [["below(close,CPR_BC)", "any"]], n: "Session open taken from the first bar of the session."}
+  - {id: CPR_4, ind: CPR, v: 4, e: [["below(open,CPR_BC) AND touch(CPR_BC) AND bear_candle", "short"]], x: [["above(close,CPR_TC)", "any"]]}
+  - {id: CPR_5, ind: CPR, v: 5, e: [["cross_above(close,CPR_TC)", "long"], ["cross_below(close,CPR_BC)", "short"]], x: [["cross_below(close,CPR_TC)", "long"], ["cross_above(close,CPR_BC)", "short"]]}
+
+  - {id: PDHL_1, ind: PDHL, v: 1, e: [["cross_above(close,PDH)", "long"]], x: [["cross_below(close,PDH)", "any"]]}
+  - {id: PDHL_2, ind: PDHL, v: 2, e: [["cross_below(close,PDL)", "short"]], x: [["cross_above(close,PDL)", "any"]]}
+  - {id: PDHL_3, ind: PDHL, v: 3, e: [["recent(cross_above(close,PDH),5) AND touch(PDH) AND bull_candle", "long"]], x: [["below(close,PDH)", "any"]]}
+  - {id: PDHL_4, ind: PDHL, v: 4, e: [["recent(cross_below(close,PDL),5) AND touch(PDL) AND bear_candle", "short"]], x: [["above(close,PDL)", "any"]]}
+  - {id: PDHL_5, ind: PDHL, v: 5, e: [["below(low,PDL) AND above(close,PDL) AND bull_candle", "long"]], x: [["cross_below(close,PDL)", "any"]], n: "Sweep approximated as a state (bar low under PDL, close back above). Exit approximated: close back below PDL, since the sweep low is not stored."}
+
+  - {id: ORB_1, ind: ORB, v: 1, e: [["cross_above(close,ORH)", "long"]], x: [["cross_below(close,ORH)", "any"]], n: "Opening range = first 15 minutes; levels exist from 09:30."}
+  - {id: ORB_2, ind: ORB, v: 2, e: [["cross_below(close,ORL)", "short"]], x: [["cross_above(close,ORL)", "any"]]}
+  - {id: ORB_3, ind: ORB, v: 3, e: [["recent(cross_above(close,ORH),10) AND touch(ORH) AND above(close,ORH)", "long"]], x: [["cross_below(close,ORH)", "any"]]}
+  - {id: ORB_4, ind: ORB, v: 4, e: [["recent(cross_below(close,ORL),10) AND touch(ORL) AND below(close,ORL)", "short"]], x: [["cross_above(close,ORL)", "any"]]}
+  - {id: ORB_5, ind: ORB, v: 5, e: [["lag1(cross_above(close,ORH)) AND bull_candle", "long"], ["lag1(cross_below(close,ORL)) AND bear_candle", "short"]], x: [["cross_below(close,ORH)", "long"], ["cross_above(close,ORL)", "short"]]}
+
+  - {id: IB_1, ind: IB, v: 1, e: [["cross_above(close,IBH)", "long"]], x: [["cross_below(close,IBMID)", "any"]], n: "Initial balance = first 60 minutes; levels exist from 10:15."}
+  - {id: IB_2, ind: IB, v: 2, e: [["cross_below(close,IBL)", "short"]], x: [["cross_above(close,IBMID)", "any"]]}
+  - {id: IB_3, ind: IB, v: 3, e: [["recent(cross_above(close,IBH),10) AND touch(IBH) AND above(close,IBH)", "long"]], x: [["cross_below(close,IBH)", "any"]]}
+  - {id: IB_4, ind: IB, v: 4, e: [["recent(cross_below(close,IBL),10) AND touch(IBL) AND below(close,IBL)", "short"]], x: [["cross_above(close,IBL)", "any"]]}
+  - {id: IB_5, ind: IB, v: 5, e: [["above(close,IBH) AND lag1(above(close,IBH))", "long"], ["below(close,IBL) AND lag1(below(close,IBL))", "short"]], x: [["cross_below(close,IBH)", "long"], ["cross_above(close,IBL)", "short"]]}
+
+  - {id: LR_R2_1, ind: LR_R2, v: 1, e: [["cross_above(R2_20,0.70)", "slope"]], x: [["cross_below(R2_20,0.40)", "any"]], n: "R2 window 20 bars; direction = sign of regression slope (LRS_20)."}
+  - {id: LR_R2_2, ind: LR_R2, v: 2, e: [["cross_above(R2_20,0.80)", "slope"]], x: [["cross_below(R2_20,0.60)", "any"]]}
+  - {id: LR_R2_3, ind: LR_R2, v: 3, e: [["rising(R2_20,3) AND above(R2_20,0.70)", "slope"]], x: [["cross_below(R2_20,0.50)", "any"]]}
+  - {id: LR_R2_4, ind: LR_R2, v: 4, e: [["cross_above(R2_20,0.70) AND (breaks_high(close,10) OR breaks_low(close,10))", "slope"]], x: [["cross_below(R2_20,0.50)", "any"]]}
+  - {id: LR_R2_5, ind: LR_R2, v: 5, e: [["cross_above(R2_20,0.70) AND after_below(R2_20,0.40,5)", "slope"]], x: [["cross_below(R2_20,0.40)", "any"]]}
+
+  - {id: FIBONACCI_1, ind: FIBONACCI, v: 1, e: [["is(FIB_DIR,1) AND touch(FIB_UP_382) AND bull_candle", "long"]], x: [["below(close,FIB_UP_500)", "any"]], n: "Swings = causal 5-bar fractals confirmed 2 bars later, reset each session."}
+  - {id: FIBONACCI_2, ind: FIBONACCI, v: 2, e: [["is(FIB_DIR,1) AND touch(FIB_UP_500) AND bull_candle", "long"]], x: [["below(close,FIB_UP_618)", "any"]]}
+  - {id: FIBONACCI_3, ind: FIBONACCI, v: 3, e: [["is(FIB_DIR,1) AND touch(FIB_UP_618) AND bull_candle", "long"]], x: [["below(close,FIB_UP_786)", "any"]]}
+  - {id: FIBONACCI_4, ind: FIBONACCI, v: 4, e: [["is(FIB_DIR,-1) AND touch(FIB_DN_382) AND bear_candle", "short"]], x: [["above(close,FIB_DN_500)", "any"]]}
+  - {id: FIBONACCI_5, ind: FIBONACCI, v: 5, e: [["is(FIB_DIR,1) AND cross_above(close,SW_HI) AND recent(touch(FIB_UP_500),30)", "long"], ["is(FIB_DIR,-1) AND cross_below(close,SW_LO) AND recent(touch(FIB_DN_500),30)", "short"]], x: [["cross_below(close,FIB_UP_618)", "long"], ["cross_above(close,FIB_DN_618)", "short"]], n: "Exit approximated: loss of the 61.8% retracement level."}
+
+  - {id: CAMARILLA_1, ind: CAMARILLA, v: 1, e: [["cross_above(close,CAM_H4)", "long"]], x: [["cross_below(close,CAM_H3)", "any"]]}
+  - {id: CAMARILLA_2, ind: CAMARILLA, v: 2, e: [["cross_below(close,CAM_L4)", "short"]], x: [["cross_above(close,CAM_L3)", "any"]]}
+  - {id: CAMARILLA_3, ind: CAMARILLA, v: 3, e: [["touch(CAM_L3) AND above(close,CAM_L3) AND bull_candle", "long"]], x: [["below(close,CAM_L4)", "any"]]}
+  - {id: CAMARILLA_4, ind: CAMARILLA, v: 4, e: [["touch(CAM_H3) AND below(close,CAM_H3) AND bear_candle", "short"]], x: [["above(close,CAM_H4)", "any"]]}
+  - {id: CAMARILLA_5, ind: CAMARILLA, v: 5, e: [["recent(cross_above(close,CAM_H3),10) AND above(close,CAM_H3)", "long"], ["recent(cross_below(close,CAM_L3),10) AND below(close,CAM_L3)", "short"]], x: [["cross_below(close,CAM_H3)", "long"], ["cross_above(close,CAM_L3)", "short"]]}
+
+  - {id: PWHL_1, ind: PWHL, v: 1, e: [["cross_above(close,PWH)", "long"]], x: [["cross_below(close,PWH)", "any"]]}
+  - {id: PWHL_2, ind: PWHL, v: 2, e: [["cross_below(close,PWL)", "short"]], x: [["cross_above(close,PWL)", "any"]]}
+  - {id: PWHL_3, ind: PWHL, v: 3, e: [["recent(cross_above(close,PWH),10) AND touch(PWH) AND above(close,PWH)", "long"]], x: [["cross_below(close,PWH)", "any"]]}
+  - {id: PWHL_4, ind: PWHL, v: 4, e: [["recent(cross_below(close,PWL),10) AND touch(PWL) AND below(close,PWL)", "short"]], x: [["cross_above(close,PWL)", "any"]]}
+  - {id: PWHL_5, ind: PWHL, v: 5, e: [["below(low,PWL) AND above(close,PWL) AND bull_candle", "long"], ["above(high,PWH) AND below(close,PWH) AND bear_candle", "short"]], x: [["cross_below(close,PWL)", "long"], ["cross_above(close,PWH)", "short"]], n: "Sweep as state; exit approximated (sweep extreme not stored)."}
+
+  - {id: GAP_1, ind: GAP, v: 1, e: [["is(GAP_DIR,1) AND cross_above(close,ORH)", "long"]], x: [["cross_below(close,ORMID)", "any"]], n: "GAP_DIR = sign(session open - previous close), held for the session."}
+  - {id: GAP_2, ind: GAP, v: 2, e: [["is(GAP_DIR,-1) AND cross_below(close,ORL)", "short"]], x: [["cross_above(close,ORMID)", "any"]]}
+  - {id: GAP_3, ind: GAP, v: 3, e: [["is(GAP_DIR,1) AND cross_below(close,PREV_CLOSE)", "short"]], x: [["cross_above(close,PREV_CLOSE)", "any"]]}
+  - {id: GAP_4, ind: GAP, v: 4, e: [["is(GAP_DIR,-1) AND cross_above(close,PREV_CLOSE)", "long"]], x: [["cross_below(close,PREV_CLOSE)", "any"]]}
+  - {id: GAP_5, ind: GAP, v: 5, e: [["is(GAP_DIR,1) AND touch(PREV_CLOSE) AND bull_candle", "long"], ["is(GAP_DIR,-1) AND touch(PREV_CLOSE) AND bear_candle", "short"]], x: [["cross_above(close,SESSION_OPEN)", "long"], ["cross_below(close,SESSION_OPEN)", "short"]], n: "Reversal direction taken from the candle; exit = return to session open."}
+
+  - {id: MP_POC_1, ind: MARKET_PROFILE_POC, v: 1, status: ineligible, reason: "Requires futures volume-at-price profile."}
+  - {id: MP_POC_2, ind: MARKET_PROFILE_POC, v: 2, status: ineligible, reason: "Requires futures volume-at-price profile."}
+  - {id: MP_POC_3, ind: MARKET_PROFILE_POC, v: 3, status: ineligible, reason: "Requires futures volume-at-price profile."}
+  - {id: MP_POC_4, ind: MARKET_PROFILE_POC, v: 4, status: ineligible, reason: "Requires futures volume-at-price profile."}
+  - {id: MP_POC_5, ind: MARKET_PROFILE_POC, v: 5, status: ineligible, reason: "Requires futures volume-at-price profile."}
+  - {id: VALUE_AREA_1, ind: VALUE_AREA, v: 1, status: ineligible, reason: "Requires futures market-profile data."}
+  - {id: VALUE_AREA_2, ind: VALUE_AREA, v: 2, status: ineligible, reason: "Requires futures market-profile data."}
+  - {id: VALUE_AREA_3, ind: VALUE_AREA, v: 3, status: ineligible, reason: "Requires futures market-profile data."}
+  - {id: VALUE_AREA_4, ind: VALUE_AREA, v: 4, status: ineligible, reason: "Requires futures market-profile data."}
+  - {id: VALUE_AREA_5, ind: VALUE_AREA, v: 5, status: ineligible, reason: "Requires futures market-profile data."}

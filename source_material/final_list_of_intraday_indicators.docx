@@ -1,0 +1,10 @@
+| **Group / Category** | **Final Suitable Indicators** |
+| --- | --- |
+| **Group A – Trend strength and direction** | **• ADX** **• +DI** **• -DI** **• ****Supertrend** **• EMA 20** **• EMA 50** **• Linear Regression Slope** **• ****Heikin****-Ashi** **• Chandelier Exit** **• EMA 9/21 Crossover** |
+| **Group B – Momentum** | **• RSI** **• MACD** **• ROC** **• Elder Impulse System** **• Stochastic RSI *****(Pullback entry timing only)*** |
+| **Group C – Volatility and sideways detection** | **• ATR Percentage** **• Bollinger Bandwidth** **• Choppiness Index** **• Kaufman Efficiency Ratio (KER)** **• Keltner Channels ****&**** TTM Squeeze *****(Volatility breakout trigger)*** |
+| **Group D – Volume and money flow** | **• VWAP (Session VWAP)** **• VWAP Standard Deviation Bands** **• CMF** **• Volume Oscillator** **• Relative Volume** **• MFI** **• Cumulative Delta *****(Requires tick-level feed)*** **• OBV *****(Optional)*** |
+| **Group E – Price structure and market participation** | **• CPR** **• Previous Day High/Low** **• Opening Range High/Low** **• Initial Balance** **• Market Profile / POC *****(Futures)*** **• Value Area High/Low *****(Futures)*** **• Linear Regression R²** **• Fibonacci Retracement** **• Camarilla Pivots** **• Previous Week High/Low** **• Gap Analysis** |
+| **Group F – Advanced trend and market structure** | **• Anchored VWAP *****(Reset daily; anchor ******to day's****** open or key intraday swing)*** **• ****Donchian**** Breakout Confirmation** **• Multi-Timeframe Trend Alignment *****(15m/1H primary; 1D as background bias)*** **• Fractal Swing Structure** **• ADX Acceleration** **• ****Supertrend**** Multi-Timeframe Confirmation** |
+| **Group G – Advanced volatility and derivatives** | **• India VIX *****(Regime filter)*** **• Put-Call Ratio (PCR) *****(Regime filter)*** **• Open Interest Change *****(Regime filter)*** **• Futures Basis *****(Regime filter)*** **• ATM Straddle Premium *****(Expected intraday move filter)*** **• Max Pain *****(Expiry-day pin/reference filter)*** |
+| **Group H – Market participation and relative strength** | **• Advance-Decline Ratio** |

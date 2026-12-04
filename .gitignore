@@ -1,0 +1,16 @@
+@"
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment & Secrets
+.env
+
+# Large Data & Run Artifacts
+data/
+results/
+*.sqlite
+"@ | Out-File -FilePath .gitignore -Encoding utf8

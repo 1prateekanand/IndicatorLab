@@ -1,0 +1,659 @@
+**1. ADX (Average Directional Index)**
+
+| **Strategy** | **Entry** | **Exit** |
+| --- | --- | --- |
+| ADX 1 | ADX crosses above 20; follow price direction | ADX falls below 20 |
+| ADX 2 | ADX crosses above 25; follow price direction | ADX falls below 20 |
+| ADX 3 | ADX above 25 and rising for 2 bars; follow direction | ADX starts falling for 2 bars |
+| ADX 4 | ADX crosses above 30; follow direction | ADX falls below 25 |
+| ADX 5 | ADX rises by 5 points within 3 bars; follow direction | ADX loses 5 points from its recent peak |
+
+*Directional interpretation for these ADX strategies uses price movement to establish long versus short; ADX itself measures trend strength, not direction.*
+
+**2. +DI (Positive Directional Indicator)**
+
+| **Strategy** | **Entry** | **Exit** |
+| --- | --- | --- |
+| +DI 1 | +DI crosses above -DI | +DI crosses below -DI |
+| +DI 2 | +DI crosses above 20 | +DI falls below 20 |
+| +DI 3 | +DI above 25 and rising | +DI falls below 20 |
+| +DI 4 | +DI crosses above 30 | +DI falls below 25 |
+| +DI 5 | +DI rises above its 5-bar high | +DI falls below its 5-bar low |
+
+**3. -DI (Negative Directional Indicator)**
+
+| **Strategy** | **Entry** | **Exit** |
+| --- | --- | --- |
+| -DI 1 | -DI crosses above +DI | -DI crosses below +DI |
+| -DI 2 | -DI crosses above 20 | -DI falls below 20 |
+| -DI 3 | -DI above 25 and rising | -DI falls below 20 |
+| -DI 4 | -DI crosses above 30 | -DI falls below 25 |
+| -DI 5 | -DI rises above its 5-bar high | -DI falls below its 5-bar low |
+
+**4. ****Supertrend**
+
+| **Strategy** | **Entry** | **Exit** |
+| --- | --- | --- |
+| Supertrend 1 | Supertrend flips bullish | Flips bearish |
+| Supertrend 2 | Price closes above bullish Supertrend | Price closes below Supertrend |
+| Supertrend 3 | Bullish flip followed by next candle confirmation | Bearish flip |
+| Supertrend 4 | Price pulls back to bullish Supertrend and bounces | Close below Supertrend |
+| Supertrend 5 | Price breaks previous candle high while Supertrend is bullish | Supertrend reversal |
+
+**5. EMA 20**
+
+| **Strategy** | **Entry** | **Exit** |
+| --- | --- | --- |
+| EMA20 1 | Price crosses above EMA20 | Price crosses below EMA20 |
+| EMA20 2 | Price pulls back to EMA20 and closes bullish | Closes below EMA20 |
+| EMA20 3 | EMA20 slope turns positive and price closes above it | Slope turns negative |
+| EMA20 4 | Price breaks its previous 5-bar high while above EMA20 | Closes below EMA20 |
+| EMA20 5 | Price reclaims EMA20 after trading below it | Price loses EMA20 |
+
+**6. EMA 50**
+
+| **Strategy** | **Entry** | **Exit** |
+| --- | --- | --- |
+| EMA50 1 | Price crosses above EMA50 | Price crosses below EMA50 |
+| EMA50 2 | Pullback to EMA50 followed by bullish close | Close below EMA50 |
+| EMA50 3 | EMA50 slope turns positive | EMA50 slope turns negative |
+| EMA50 4 | Price breaks 10-bar high while above EMA50 | Close below EMA50 |
+| EMA50 5 | Price reclaims EMA50 after a bearish period | Price loses EMA50 |
+
+**7. Linear Regression Slope**
+
+| **Strategy** | **Entry** | **Exit** |
+| --- | --- | --- |
+| LRS 1 | Slope crosses above zero | Slope crosses below zero |
+| LRS 2 | Slope crosses above +0.05 | Slope falls below zero |
+| LRS 3 | Slope crosses below -0.05 for short | Slope returns above zero |
+| LRS 4 | Slope turns positive after 3 negative bars | Slope turns negative |
+| LRS 5 | Slope reaches a new 10-bar high | Slope falls below its 5-bar average |
+
+*Slope thresholds must be normalized or calibrated to price and timeframe.*
+
+**8. ****Heikin****-Ashi**
+
+| **Strategy** | **Entry** | **Exit** |
+| --- | --- | --- |
+| HA 1 | First bullish candle after bearish candles | First bearish candle |
+| HA 2 | Two consecutive bullish candles | Two consecutive bearish candles |
+| HA 3 | Bullish candle with no lower wick | Bearish candle with no upper wick |
+| HA 4 | Bullish candle after a small-body reversal candle | Opposite reversal candle |
+| HA 5 | Three consecutive bullish candles | First bearish candle |
+
+**9. Chandelier Exit**
+
+| **Strategy** | **Entry** | **Exit** |
+| --- | --- | --- |
+| CE 1 | Price closes above Chandelier long stop | Price closes below long stop |
+| CE 2 | Price closes below Chandelier short stop | Price closes above short stop |
+| CE 3 | Long stop changes from bearish to bullish | Trend reversal |
+| CE 4 | Price breaks above previous Chandelier level | Price crosses below updated stop |
+| CE 5 | Price pulls back to long stop and rebounds | Closes below long stop |
+
+**10. EMA 9/21 Crossover**
+
+**11. RSI (Relative Strength Index)**
+
+**Use the standard 14-period RSI initially.**
+
+| **Strategy** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| **RSI 1** | **RSI crosses above 30 → Long** | **RSI crosses below 70** |
+| **RSI 2** | **RSI crosses above 30 → Long** | **RSI crosses below 50** |
+| **RSI 3** | **RSI crosses above 20 → Long** | **RSI crosses above 60** |
+| **RSI 4** | **RSI crosses above 50 → Long; crosses below 50 → Short** | **Opposite 50-level crossover** |
+| **RSI 5** | **RSI crosses below 30 → Short-term oversold reversal: enter Long only after RSI crosses back above 30** | **RSI crosses below 50** |
+
+***Note:***** RSI 5 is an oversold-recovery strategy, not an entry while RSI remains below 30.**
+
+**12. MACD (Moving Average Convergence Divergence)**
+
+**Use standard parameters: Fast EMA = 12, Slow EMA = 26, Signal EMA = 9.**
+
+| **Strategy** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| **MACD 1** | **MACD line crosses above Signal line → Long** | **MACD line crosses below Signal line** |
+| **MACD 2** | **MACD histogram crosses above zero → Long** | **Histogram crosses below zero** |
+| **MACD 3** | **MACD line crosses above zero → Long** | **MACD line crosses below zero** |
+| **MACD 4** | **Histogram is positive and increases for 2 consecutive bars → Long** | **Histogram turns negative** |
+| **MACD 5** | **MACD line crosses below Signal line → Short** | **MACD line crosses above Signal line** |
+
+**13. ROC (Rate of Change)**
+
+**ROC measures the percentage change in price over a selected lookback period.**
+
+**Use a 12-period ROC initially.**
+
+**\[**** ROC = \****frac{****Close_t****-Close_{t-n****}}{****Close_{t-n****}}\****times100 \]**
+
+| **Strategy** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| **ROC 1** | **ROC crosses above zero → Long** | **ROC crosses below zero** |
+| **ROC 2** | **ROC crosses above +0.20% → Long** | **ROC falls below zero** |
+| **ROC 3** | **ROC crosses below −0.20% → Short** | **ROC rises above zero** |
+| **ROC 4** | **ROC breaks above its previous 10-bar high while positive → Long** | **ROC crosses below zero** |
+| **ROC 5** | **ROC crosses above zero after remaining negative for at least 3 bars → Long** | **ROC crosses below zero** |
+
+**14. Elder Impulse System**
+
+**The Elder Impulse System classifies momentum into three states:**
+
+- **Green: EMA rising and MACD histogram rising.**
+
+- **Red: EMA falling and MACD histogram falling.**
+
+- **Blue: Mixed signals.**
+
+**Use EMA 13 and MACD histogram (12, 26, 9).**
+
+| **Strategy** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| **Elder 1** | **Impulse changes from Red/Blue to Green → Long** | **Impulse changes to Red** |
+| **Elder 2** | **Two consecutive ****Green**** candles → Long** | **Two consecutive ****Red**** candles** |
+| **Elder 3** | **Green state appears after at least 3 non-****Green**** candles → Long** | **Impulse changes to Red** |
+| **Elder 4** | **Impulse changes from Green/Blue to Red → Short** | **Impulse changes to Green** |
+| **Elder 5** | **Three consecutive ****Red**** candles → Short** | **First Green candle** |
+
+***Note:***** Elder Impulse is inherently a composite indicator using EMA and MACD histogram. It is still treated as one standalone indicator system in this test.**
+
+**15. Stochastic RSI**
+
+**Stochastic RSI measures the position of RSI within its recent range.**
+
+**Use:**
+
+- **RSI period: 14**
+
+- **Stochastic period: 14**
+
+- **%K smoothing: 3**
+
+- **%D smoothing: 3**
+
+| **Strategy** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| **Stoch RSI 1** | **%K crosses above %D below 20 → Long** | **%K crosses below %D above 80** |
+| **Stoch RSI 2** | **%K crosses below %D above 80 → Short** | **%K crosses above %D below 20** |
+| **Stoch RSI 3** | **%K crosses above 20 → Long** | **%K crosses below 50** |
+| **Stoch RSI 4** | **%K crosses below 80 → Short** | **%K crosses above 50** |
+| **Stoch RSI 5** | **%K crosses above %D after both were below 20 → Long** | **%K crosses below %D after both rise above 80** |
+
+| **Strategy** | **Entry** | **Exit** |
+| --- | --- | --- |
+| EMA 1 | EMA9 crosses above EMA21 | EMA9 crosses below EMA21 |
+| EMA 2 | Bullish crossover followed by candle confirmation | Bearish crossover |
+| EMA 3 | EMA9 crosses above EMA21 after pullback | Price closes below EMA21 |
+| EMA 4 | EMA9 above EMA21; price breaks 5-bar high | EMA9 crosses below EMA21 |
+| EMA 5 | EMA9 crosses below EMA21 for short | EMA9 crosses above EMA21 |
+
+**16. ATR Percentage**
+
+ATR Percentage = (ATR / Close) × 100.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | ATR% crosses above its 10-bar average | ATR% falls below its 10-bar average |
+| 2 | ATR% crosses above 0.15% | ATR% falls below 0.10% |
+| 3 | ATR% rises for 3 consecutive bars | ATR% falls for 2 consecutive bars |
+| 4 | ATR% breaks above its previous 20-bar high | ATR% falls below its 10-bar average |
+| 5 | ATR% falls below its 20-bar low, then turns upward | ATR% turns downward for 2 consecutive bars |
+
+**Note:** ATR% measures volatility, not direction. For these tests, use the direction of the breakout or price movement to decide long versus short. Record this direction rule explicitly.
+
+**17. Bollinger Bandwidth**
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Bandwidth breaks above its 20-bar high | Bandwidth falls below its 10-bar average |
+| 2 | Bandwidth rises for 3 consecutive bars | Bandwidth falls for 2 consecutive bars |
+| 3 | Bandwidth reaches a 20-bar low, then starts rising | Bandwidth returns below its 10-bar average |
+| 4 | Bandwidth expands and price closes above the upper band | Price closes below the middle band |
+| 5 | Bandwidth expands and price closes below the lower band | Price closes above the middle band |
+
+For strategies 4 and 5, direction comes from the price breakout.
+
+**18. Choppiness Index**
+
+Higher values indicate more sideways movement; lower values indicate stronger trending conditions.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Choppiness Index crosses below 50 | Crosses above 50 |
+| 2 | Choppiness Index crosses below 38.2 | Crosses above 50 |
+| 3 | Choppiness Index falls for 3 consecutive bars and is below 50 | Rises for 2 consecutive bars |
+| 4 | Choppiness Index crosses above 61.8: stand aside; enter only after it crosses below 50, following the price breakout direction | Choppiness crosses above 50 |
+| 5 | Choppiness Index crosses below 38.2 after being above 61.8; follow the direction of the breakout from the recent 10-bar range | Choppiness crosses above 50 |
+
+**Important:** Choppiness identifies market conditions; it does not independently provide bullish or bearish direction. The breakout direction must be defined for the backtest.
+
+**19. Kaufman Efficiency Ratio (KER)**
+
+KER measures how efficiently price moves in one direction.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | KER crosses above 0.30; follow the latest price direction | KER falls below 0.20 |
+| 2 | KER crosses above 0.40; follow the latest price direction | KER falls below 0.30 |
+| 3 | KER rises for 3 consecutive bars and is above 0.30; follow price direction | KER falls for 2 consecutive bars |
+| 4 | KER crosses above 0.50 and price breaks its previous 10-bar high/low | KER falls below 0.30 |
+| 5 | KER moves from below 0.20 to above 0.30; follow the direction of the price move | KER returns below 0.20 |
+
+**20. Keltner Channels and TTM Squeeze**
+
+Your source groups these together as a volatility breakout trigger. For testing, treat each variation as a defined setup using the Keltner Channel and TTM Squeeze calculation.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | TTM Squeeze releases and price closes above the upper Keltner Channel | Price closes below the middle Keltner line |
+| 2 | TTM Squeeze releases and price closes below the lower Keltner Channel | Price closes above the middle Keltner line |
+| 3 | Squeeze releases; enter in the direction of the first positive/negative momentum histogram | Momentum histogram changes sign |
+| 4 | Price closes above the upper Keltner Channel after a squeeze release | Price closes back inside the channel |
+| 5 | Price closes below the lower Keltner Channel after a squeeze release | Price closes back inside the channel |
+
+**21. VWAP (Session VWAP)**
+
+VWAP resets at the beginning of each trading session.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close crosses above VWAP → Long | Close crosses below VWAP |
+| 2 | Close crosses below VWAP → Short | Close crosses above VWAP |
+| 3 | Price pulls back to VWAP from above and closes bullish → Long | Close below VWAP |
+| 4 | Price pulls back to VWAP from below and closes bearish → Short | Close above VWAP |
+| 5 | Price crosses above VWAP after spending at least 3 bars below it → Long | Close below VWAP |
+
+**22. VWAP Standard Deviation Bands**
+
+Use session VWAP with ±1 and ±2 standard-deviation bands.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close crosses above +1 SD band → Long | Close crosses below VWAP |
+| 2 | Close crosses below −1 SD band → Short | Close crosses above VWAP |
+| 3 | Price touches −2 SD and closes back above −1 SD → Long | Close below −2 SD |
+| 4 | Price touches +2 SD and closes back below +1 SD → Short | Close above +2 SD |
+| 5 | Close breaks above +2 SD → Long | Close returns below +1 SD |
+
+**23. Chaikin Money Flow (CMF)**
+
+Use the standard 20-period CMF initially.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | CMF crosses above zero → Long | CMF crosses below zero |
+| 2 | CMF crosses below zero → Short | CMF crosses above zero |
+| 3 | CMF crosses above +0.10 → Long | CMF falls below zero |
+| 4 | CMF crosses below −0.10 → Short | CMF rises above zero |
+| 5 | CMF rises for 3 consecutive bars and is positive → Long | CMF turns negative |
+
+**24. Volume Oscillator**
+
+Use percentage difference between short-period and long-period volume averages. Initial periods: 5 and 20.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Volume Oscillator crosses above zero; follow the current candle direction | Oscillator crosses below zero |
+| 2 | Volume Oscillator crosses below zero; follow the current candle direction | Oscillator crosses above zero |
+| 3 | Oscillator crosses above +10%; follow the current candle direction | Oscillator falls below zero |
+| 4 | Oscillator crosses above +20%; follow the current candle direction | Oscillator falls below +10% |
+| 5 | Oscillator makes a new 10-bar high while positive; follow the current candle direction | Oscillator falls below zero |
+
+**Note:** Volume Oscillator measures volume expansion or contraction, not bullish or bearish direction. The candle-direction rule must be coded explicitly.
+
+**25. Relative Volume**
+
+Relative Volume = Current volume / Average volume over the selected lookback.
+
+Use a 20-bar average initially.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Relative Volume crosses above 1.5; follow candle direction | Relative Volume falls below 1.0 |
+| 2 | Relative Volume crosses above 2.0; follow candle direction | Relative Volume falls below 1.0 |
+| 3 | Relative Volume crosses above 1.5 and remains above it for 2 bars; follow candle direction | Falls below 1.0 |
+| 4 | Relative Volume breaks above its 20-bar high; follow candle direction | Falls below 1.0 |
+| 5 | Relative Volume rises for 3 consecutive bars and exceeds 1.5; follow candle direction | Falls for 2 consecutive bars |
+
+**26. Money Flow Index (MFI)**
+
+Use the standard 14-period MFI initially.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | MFI crosses above 20 → Long | MFI crosses below 50 |
+| 2 | MFI crosses below 80 → Short | MFI crosses above 50 |
+| 3 | MFI crosses above 50 → Long | MFI crosses below 50 |
+| 4 | MFI crosses above 30 after being below 20 → Long | MFI crosses below 50 |
+| 5 | MFI crosses below 70 after being above 80 → Short | MFI crosses above 50 |
+
+**27. Cumulative Delta**
+
+Requires tick-level or reliable bid/ask volume data
+
+Cumulative Delta estimates buying volume minus selling volume. Ordinary OHLCV candles alone cannot calculate true bid/ask delta.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Cumulative Delta crosses above its session zero line → Long | Crosses below zero |
+| 2 | Cumulative Delta crosses below zero → Short | Crosses above zero |
+| 3 | Cumulative Delta breaks above its 10-bar high → Long | Breaks below its 10-bar low |
+| 4 | Cumulative Delta makes a higher high while price makes a higher high → Long | Delta makes a lower low |
+| 5 | Price makes a lower low while Cumulative Delta makes a higher low → Long | Delta makes a lower low |
+
+For strategy 4, the divergence/confirmation logic should be coded using confirmed swing points to avoid look-ahead bias.
+
+**28. On-Balance Volume (OBV) — Optional**
+
+Use OBV calculated from close direction and volume.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | OBV crosses above its 20-bar moving average → Long | OBV crosses below its moving average |
+| 2 | OBV crosses below its 20-bar moving average → Short | OBV crosses above its moving average |
+| 3 | OBV breaks above its 20-bar high → Long | OBV falls below its 10-bar low |
+| 4 | OBV breaks below its 20-bar low → Short | OBV rises above its 10-bar high |
+| 5 | OBV makes a higher low while price makes a lower low → Long | OBV makes a lower low |
+
+**29. Central Pivot Range (CPR)**
+
+Calculate the daily CPR levels: Pivot (P), Top Central (TC), and Bottom Central (BC).
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close crosses above TC → Long | Close crosses below P |
+| 2 | Close crosses below BC → Short | Close crosses above P |
+| 3 | Price opens above TC and retests TC with a bullish close → Long | Close below BC |
+| 4 | Price opens below BC and retests BC with a bearish close → Short | Close above TC |
+| 5 | Price breaks above the previous day's CPR range → Long; breaks below → Short | Price closes back inside the CPR range |
+
+**30. Previous Day High/Low (PDH/PDL)**
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close breaks above PDH → Long | Close falls below PDH |
+| 2 | Close breaks below PDL → Short | Close rises above PDL |
+| 3 | Price breaks PDH, retests it, and closes bullish → Long | Close below PDH |
+| 4 | Price breaks PDL, retests it, and closes bearish → Short | Close above PDL |
+| 5 | Price sweeps below PDL and closes back above it → Long | Close below the sweep low |
+
+**31. Opening Range High/Low (ORH/ORL)**
+
+Define the opening range as the first 15 minutes of the trading session. Freeze the levels after that period.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close breaks above ORH → Long | Close below ORH |
+| 2 | Close breaks below ORL → Short | Close above ORL |
+| 3 | Break above ORH followed by a successful retest → Long | Close below ORH |
+| 4 | Break below ORL followed by a successful retest → Short | Close above ORL |
+| 5 | Price breaks above ORH or below ORL; enter in breakout direction after the next candle confirms | Close back inside the opening range |
+
+**32. Initial Balance (IB)**
+
+Use the first 60 minutes of the session to calculate Initial Balance High and Low.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close breaks above IB High → Long | Close below IB midpoint |
+| 2 | Close breaks below IB Low → Short | Close above IB midpoint |
+| 3 | Break above IB High, followed by a successful retest → Long | Close below IB High |
+| 4 | Break below IB Low, followed by a successful retest → Short | Close above IB Low |
+| 5 | Price breaks outside the IB range and closes beyond it for 2 consecutive bars → enter breakout direction | Close returns inside IB range |
+
+**33. Market Profile / Point of Control (POC)**
+
+Use futures data to calculate the session's volume-at-price profile and POC.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Price crosses above POC → Long | Price crosses below POC |
+| 2 | Price crosses below POC → Short | Price crosses above POC |
+| 3 | Price pulls back to POC from above and closes bullish → Long | Close below POC |
+| 4 | Price pulls back to POC from below and closes bearish → Short | Close above POC |
+| 5 | Price breaks above the previous session's POC → Long; below → Short | Price returns across the previous POC |
+
+**34. Value Area High/Low (VAH/VAL)**
+
+Use futures market-profile data to calculate the value area, typically covering 70% of session volume.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close breaks above VAH → Long | Close below POC |
+| 2 | Close breaks below VAL → Short | Close above POC |
+| 3 | Price moves below VAL and closes back above it → Long | Close below VAL |
+| 4 | Price moves above VAH and closes back below it → Short | Close above VAH |
+| 5 | Price breaks above previous session VAH or below previous session VAL → enter breakout direction | Price closes back inside the previous value area |
+
+**35. Linear Regression R²**
+
+R² measures how closely price follows a linear trend. It does not independently determine direction.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | R² crosses above 0.70; follow the direction of the regression slope | R² falls below 0.40 |
+| 2 | R² crosses above 0.80; follow regression slope direction | R² falls below 0.60 |
+| 3 | R² rises for 3 consecutive bars and exceeds 0.70; follow regression slope direction | R² falls below 0.50 |
+| 4 | R² crosses above 0.70 and price breaks its 10-bar high/low in the regression slope direction | R² falls below 0.50 |
+| 5 | R² rises above 0.70 after being below 0.40; follow regression slope direction | R² falls below 0.40 |
+
+**36. Fibonacci Retracement**
+
+Use confirmed swing highs and lows to calculate retracement levels. The swing must be known at the time of entry.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | In an upswing, price retraces to 38.2% and closes bullish → Long | Close below 50% |
+| 2 | In an upswing, price retraces to 50% and closes bullish → Long | Close below 61.8% |
+| 3 | In an upswing, price retraces to 61.8% and closes bullish → Long | Close below 78.6% |
+| 4 | In a downswing, price retraces to 38.2% and closes bearish → Short | Close above 50% |
+| 5 | Price breaks above the previous swing high after retracing to 50% or 61.8% → Long; reverse for a downswing → Short | Price breaks the relevant retracement swing |
+
+**37. Camarilla Pivots**
+
+Calculate daily Camarilla levels, especially H3/H4 and L3/L4.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close breaks above H4 → Long | Close below H3 |
+| 2 | Close breaks below L4 → Short | Close above L3 |
+| 3 | Price touches L3 and closes back above it → Long | Close below L4 |
+| 4 | Price touches H3 and closes back below it → Short | Close above H4 |
+| 5 | Price breaks above H3 and retests successfully → Long; breaks below L3 and retests successfully → Short | Close back across H3/L3 |
+
+**38. Previous Week High/Low (PWH/PWL)**
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close breaks above PWH → Long | Close below PWH |
+| 2 | Close breaks below PWL → Short | Close above PWL |
+| 3 | Break above PWH followed by a successful retest → Long | Close below PWH |
+| 4 | Break below PWL followed by a successful retest → Short | Close above PWL |
+| 5 | Price sweeps below PWL and closes back above it → Long; sweeps above PWH and closes back below it → Short | Close beyond the sweep extreme |
+
+**39. Gap Analysis**
+
+Calculate the opening gap against the previous session's close.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Gap up; price breaks the first 15-minute high → Long | Close below opening-range midpoint |
+| 2 | Gap down; price breaks the first 15-minute low → Short | Close above opening-range midpoint |
+| 3 | Gap up; price falls below previous close and continues downward → Short | Gap is fully filled |
+| 4 | Gap down; price rises above previous close and continues upward → Long | Gap is fully filled |
+| 5 | Gap up or down; price moves toward the previous close and reverses before filling the gap → enter reversal direction | Price reaches the opening price or breaks the reversal swing |
+
+**40. Anchored VWAP (Daily reset)**
+
+As specified in your list, reset Anchored VWAP daily. Use the day's open as the default anchor. Test swing-point anchoring separately if you have a causal swing-detection method.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close crosses above Anchored VWAP → Long | Close crosses below it |
+| 2 | Close crosses below Anchored VWAP → Short | Close crosses above it |
+| 3 | Price pulls back to Anchored VWAP from above and closes bullish → Long | Close below Anchored VWAP |
+| 4 | Price pulls back to Anchored VWAP from below and closes bearish → Short | Close above Anchored VWAP |
+| 5 | Price crosses above Anchored VWAP after spending 3 bars below it → Long; reverse for Short | Price crosses back over Anchored VWAP in the opposite direction |
+
+**41. ****Donchian**** Breakout Confirmation**
+
+Use a 20-bar Donchian Channel initially.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Close breaks above the previous 20-bar high → Long | Close breaks below the previous 10-bar low |
+| 2 | Close breaks below the previous 20-bar low → Short | Close breaks above the previous 10-bar high |
+| 3 | Break above the 20-bar high, then retest the breakout level and close bullish → Long | Close below breakout level |
+| 4 | Break below the 20-bar low, then retest the breakout level and close bearish → Short | Close above breakout level |
+| 5 | Close breaks above/below the 55-bar Donchian boundary → enter in breakout direction | Close crosses the opposite 20-bar boundary |
+
+**Important:** Channel boundaries must exclude the current candle when determining a breakout.
+
+**42. Multi-Timeframe Trend Alignment**
+
+Use the timeframes specified in your list: 15-minute and 1-hour as primary, with daily direction as background bias. Use the last completed candle from each higher timeframe.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | 15m and 1H close above their respective EMA20 → Long | 15m closes below EMA20 |
+| 2 | 15m and 1H close below their respective EMA20 → Short | 15m closes above EMA20 |
+| 3 | 15m and 1H EMA20 slope positive → Long | 15m EMA20 slope turns negative |
+| 4 | 15m and 1H EMA20 slope negative → Short | 15m EMA20 slope turns positive |
+| 5 | 15m and 1H trend direction agree; enter when the 15m trend changes into that direction | 15m trend reverses |
+
+**Note:** This indicator inherently uses multiple timeframes. The rules do not add separate indicators to the strategy; they define how multi-timeframe trend alignment is measured.
+
+**43. Fractal Swing Structure**
+
+Use confirmed swing highs and lows. A standard 5-bar fractal requires two bars on either side, so the signal becomes available only after the second confirming bar closes.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Price breaks above the most recent confirmed swing high → Long | Price breaks below the most recent confirmed swing low |
+| 2 | Price breaks below the most recent confirmed swing low → Short | Price breaks above the most recent confirmed swing high |
+| 3 | Higher high followed by higher low; price breaks above the higher high → Long | Price breaks below the higher low |
+| 4 | Lower low followed by lower high; price breaks below the lower low → Short | Price breaks above the lower high |
+| 5 | Price forms a higher low after a previous lower low and breaks the latest swing high → Long | Price breaks below the latest confirmed higher low |
+
+**44. ADX Acceleration**
+
+ADX acceleration measures how quickly trend strength is increasing or decreasing. It does not independently determine bullish or bearish direction.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | ADX rises for 3 consecutive bars and is above 20; follow the latest price direction | ADX falls for 2 consecutive bars |
+| 2 | ADX increases by at least 3 points over 3 bars; follow price direction | ADX decreases for 2 consecutive bars |
+| 3 | ADX crosses above 25 and is rising; follow price direction | ADX falls below 20 |
+| 4 | ADX acceleration (change in ADX) crosses above zero; follow price direction | Acceleration crosses below zero |
+| 5 | ADX makes a new 10-bar high; follow price direction | ADX falls below its 10-bar average |
+
+For all five strategies, explicitly define direction using the latest completed candle's price movement. ADX acceleration alone is not a buy or sell signal.
+
+**45. ****Supertrend**** Multi-Timeframe Confirmation**
+
+Use Supertrend on 15-minute and 1-hour candles. Only use completed higher-timeframe candles.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Both 15m and 1H Supertrend are bullish → Long | 15m Supertrend turns bearish |
+| 2 | Both 15m and 1H Supertrend are bearish → Short | 15m Supertrend turns bullish |
+| 3 | 1H Supertrend bullish; 15m changes from bearish to bullish → Long | 15m Supertrend turns bearish |
+| 4 | 1H Supertrend bearish; 15m changes from bullish to bearish → Short | 15m Supertrend turns bullish |
+| 5 | Both timeframes agree; enter after price retests the 15m Supertrend line and closes in the trend direction | 15m Supertrend reverses |
+
+**46. India VIX**
+
+India VIX measures expected market volatility. It does not independently indicate bullish or bearish direction.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | VIX falls by 5% or more from its previous close; follow the NIFTY opening-range breakout direction | VIX rises 3% from entry-time value |
+| 2 | VIX rises by 5% or more; follow the NIFTY opening-range breakout direction | VIX falls 3% from entry-time value |
+| 3 | VIX crosses above its 20-day average; follow the NIFTY 15-minute breakout direction | VIX falls below its 20-day average |
+| 4 | VIX crosses below its 20-day average; follow the NIFTY 15-minute breakout direction | VIX crosses above its 20-day average |
+| 5 | VIX changes by at least 10% from previous close; follow the NIFTY opening-range breakout direction | VIX reverses by 5% from its entry-time value |
+
+**47. Put-Call Ratio (PCR)**
+
+Use a clearly defined PCR series, preferably NIFTY options volume PCR or open-interest PCR. Do not mix the two in the same experiment.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | PCR crosses above 1.0 → Long | PCR falls below 1.0 |
+| 2 | PCR crosses below 1.0 → Short | PCR rises above 1.0 |
+| 3 | PCR crosses above 1.2 → Long | PCR falls below 1.0 |
+| 4 | PCR crosses below 0.8 → Short | PCR rises above 1.0 |
+| 5 | PCR rises for 3 consecutive observations and crosses above 1.0 → Long | PCR falls below 1.0 |
+
+**Caution:** PCR interpretation is not universally bullish above 1 or bearish below 1. Its meaning depends on whether it is volume-based or OI-based and on market positioning. Treat these as hypotheses to test, not established signals.
+
+**48. Open Interest Change**
+
+Use NIFTY futures open interest, aligned with the corresponding price data.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Price rises and OI increases → Long (long buildup) | Price falls and OI decreases |
+| 2 | Price falls and OI increases → Short (short buildup) | Price rises and OI decreases |
+| 3 | Price rises and OI decreases → Short (short covering reversal hypothesis) | Price falls and OI increases |
+| 4 | Price falls and OI decreases → Long (long unwinding reversal hypothesis) | Price rises and OI increases |
+| 5 | OI increases by more than 2% over the previous observation; follow the price direction | OI decreases from its entry value |
+
+**49. Futures Basis**
+
+Basis = NIFTY Futures Price − NIFTY Spot Price.
+
+Use the same futures expiry consistently and account for expiry rollover.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Basis crosses above its 20-period average → Long | Basis crosses below its average |
+| 2 | Basis crosses below its 20-period average → Short | Basis crosses above its average |
+| 3 | Basis rises for 3 consecutive observations → Long | Basis falls for 2 consecutive observations |
+| 4 | Basis falls for 3 consecutive observations → Short | Basis rises for 2 consecutive observations |
+| 5 | Basis crosses above zero → Long; crosses below zero → Short | Basis crosses back through zero in the opposite direction |
+
+**Caution:** Futures basis is affected by cost of carry, interest rates, dividends and expiry. A positive basis is not automatically bullish.
+
+**50. ATM Straddle Premium**
+
+ATM Straddle Premium = ATM Call Premium + ATM Put Premium.
+
+Use synchronized option prices and a consistent ATM strike-selection rule.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | Straddle premium rises by 5% from its session reference; follow NIFTY opening-range breakout direction | Premium falls 3% from entry value |
+| 2 | Straddle premium falls by 5%; follow NIFTY opening-range breakout direction | Premium rises 3% from entry value |
+| 3 | Premium rises above its 20-period average; follow NIFTY price-breakout direction | Premium falls below its average |
+| 4 | Premium falls below its 20-period average; follow NIFTY price-breakout direction | Premium rises above its average |
+| 5 | Premium breaks above its previous 20-period high; follow NIFTY price-breakout direction | Premium falls below its 10-period average |
+
+**51. Max Pain**
+
+Max Pain is generally a reference level, not a standalone directional indicator. Calculate it from the option-chain open interest at each observation time.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | NIFTY crosses above Max Pain → Long | NIFTY crosses below Max Pain |
+| 2 | NIFTY crosses below Max Pain → Short | NIFTY crosses above Max Pain |
+| 3 | NIFTY approaches Max Pain from below and closes above it → Long | NIFTY closes below Max Pain |
+| 4 | NIFTY approaches Max Pain from above and closes below it → Short | NIFTY closes above Max Pain |
+| 5 | NIFTY breaks above the previous session's Max Pain → Long; breaks below → Short | NIFTY crosses back over that reference level |
+
+**52. Advance-Decline Ratio (ADR)**
+
+Advance-Decline Ratio measures the number of advancing stocks relative to declining stocks.
+
+\[ ADR = \frac{\text{Number of Advancing Stocks}}{\text{Number of Declining Stocks}} \]
+
+Use the same NSE stock universe consistently throughout the historical test. Calculate ADR at each observation time.
+
+| **#** | **Entry rule** | **Exit rule** |
+| --- | --- | --- |
+| 1 | ADR crosses above 1.0 → Long NIFTY | ADR crosses below 1.0 |
+| 2 | ADR crosses below 1.0 → Short NIFTY | ADR crosses above 1.0 |
+| 3 | ADR crosses above 1.5 → Long NIFTY | ADR falls below 1.0 |
+| 4 | ADR crosses below 0.67 → Short NIFTY | ADR rises above 1.0 |
+| 5 | ADR rises for 3 consecutive observations and is above 1.0 → Long NIFTY; falls for 3 consecutive observations and is below 1.0 → Short NIFTY | ADR crosses back through 1.0 |
