@@ -122,7 +122,7 @@ def test_max_hold_exits_at_close():
     entry[1] = 1                      # fill at open of bar 2 (step 2)
     t = run_backtest(bars, entry, el, es, cfg_with(max_hold_bars=2), "t")
     assert t.iloc[0]["Exit Reason"] == "max_hold"
-    assert t.iloc[0]["Exit Time"] == bars["bar_end"].iloc[3]
+    assert t.iloc[0]["Exit Time"] == bars["timestamp"].iloc[3]
     assert t.iloc[0]["Exit Price"] == 104
 
 
@@ -132,7 +132,45 @@ def test_max_hold_60_includes_entry_bar():
     entry[0] = 1                       # fill at open of bar 1
     t = run_backtest(bars, entry, el, es, cfg_with(max_hold_bars=60), "t")
     assert t.iloc[0]["Exit Reason"] == "max_hold"
-    assert t.iloc[0]["Exit Time"] == bars["bar_end"].iloc[60]
+    assert t.iloc[0]["Exit Time"] == bars["timestamp"].iloc[60]
+
+
+def test_max_hold_must_be_at_least_one():
+    bars = make_bars([100, 100])
+    entry, el, es = zeros(2)
+    with pytest.raises(ValueError, match="max_hold_bars must be >= 1"):
+        run_backtest(bars, entry, el, es, cfg_with(max_hold_bars=0), "t")
+
+
+@pytest.mark.parametrize(
+    ("exit_type", "expected_reason", "expected_index"),
+    [
+        ("strategy", "strategy_exit", 2),
+        ("stop", "stop", 2),
+        ("target", "target", 2),
+        ("max_hold", "max_hold", 2),
+        ("square_off", "square_off", 5),
+    ],
+)
+def test_exit_times_identify_the_execution_bar(exit_type, expected_reason, expected_index):
+    bars = make_bars([100] * 6)
+    entry, exit_long, exit_short = zeros(6)
+    entry[0] = 1
+    cfg = CFG
+    if exit_type == "strategy":
+        exit_long[1] = True
+    elif exit_type == "stop":
+        bars.loc[2, "low"] = 98.5
+        cfg = cfg_with(stop_loss_pct=1.0)
+    elif exit_type == "target":
+        bars.loc[2, "high"] = 102.5
+        cfg = cfg_with(stop_loss_pct=1.0, target_r_multiple=2.0)
+    elif exit_type == "max_hold":
+        cfg = cfg_with(max_hold_bars=2)
+
+    trades = run_backtest(bars, entry, exit_long, exit_short, cfg, "t")
+    assert trades.iloc[0]["Exit Reason"] == expected_reason
+    assert trades.iloc[0]["Exit Time"] == bars["timestamp"].iloc[expected_index]
 
 
 def test_long_only_ignores_short_signals():

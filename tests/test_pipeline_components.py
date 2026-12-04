@@ -1,11 +1,13 @@
 """Walk-forward invariants, combination rules, planted-signal search, metrics, storage."""
 
 import math
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import pytest
 
+import lgi.agents.agent2_optimizer as agent2_optimizer
 from lgi.backtest.metrics import objective_details, objective_score, profit_factor, wilson_interval
 from lgi.optimization.combine import Component, combine, make_key, validate_candidate, vote_threshold
 from lgi.optimization.search import sffs_search
@@ -329,3 +331,30 @@ def test_store_roundtrip_and_fold_idempotence(tmp_path):
     assert len(store.load_folds("A")) == 1
     assert store.run_metadata()["fingerprint"] == "fp"
     store.close()
+
+
+def test_summarise_group_recomputes_oos_balance_chain(tmp_path, monkeypatch):
+    trades = pd.DataFrame({
+        "Entry Time": ["2024-01-02 11:00", "2024-01-02 10:00"],
+        "Trade P&L (INR)": [-3.0, 10.0],
+        "Balance Before (INR)": [5000.0, 4000.0],
+        "Balance After (INR)": [4997.0, 4010.0],
+    })
+    trades_path = tmp_path / "oos_trades.csv"
+    trades.to_csv(trades_path, index=False)
+    observed = {}
+
+    def capture_statistics(frame, cfg):
+        observed["trades"] = frame.copy()
+        return {"Total Trades": len(frame)}
+
+    monkeypatch.setattr(agent2_optimizer, "trade_statistics", capture_statistics)
+    monkeypatch.setattr(agent2_optimizer, "objective_details", lambda *args, **kwargs: {"pf_capped": 1.0})
+    rt = SimpleNamespace(cfg={"costs": {"initial_balance": 10000.0}})
+    agent2_optimizer.summarise_group(
+        rt, "A", [{"test": {"Total Trades": 2}, "test_trades_path": str(trades_path)}],
+    )
+
+    combined = observed["trades"]
+    assert combined["Balance Before (INR)"].tolist() == [10000.0, 10010.0]
+    assert combined["Balance After (INR)"].tolist() == [10010.0, 10007.0]

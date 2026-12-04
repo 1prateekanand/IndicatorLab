@@ -50,6 +50,10 @@ def run_backtest(
     cfg: dict with costs (initial_balance, rupees_per_point, cost_points_per_trade) and
          backtest (stop_loss_pct, target_r_multiple, max_hold_bars, trade_direction).
     """
+    bt = cfg["backtest"]
+    max_hold = bt.get("max_hold_bars")
+    if max_hold is not None and int(max_hold) < 1:
+        raise ValueError("max_hold_bars must be >= 1")
     n = len(bars)
     if n == 0:
         return pd.DataFrame(columns=TRADE_COLUMNS)
@@ -60,7 +64,6 @@ def run_backtest(
         raise ValueError("Signal arrays must match the number of bars")
 
     costs = cfg["costs"]
-    bt = cfg["backtest"]
     initial_balance = float(costs["initial_balance"])
     if initial_balance < 0 or not np.isfinite(initial_balance):
         raise ValueError("initial_balance must be finite and non-negative")
@@ -73,12 +76,10 @@ def run_backtest(
         raise ValueError("trade_direction must be both, long or short")
     stop_pct = bt.get("stop_loss_pct")
     target_r = bt.get("target_r_multiple")
-    max_hold = bt.get("max_hold_bars")
     if stop_pct is not None and float(stop_pct) <= 0:
         raise ValueError("stop_loss_pct must be positive when set")
 
     ts = pd.to_datetime(bars["timestamp"]).reset_index(drop=True)
-    bar_end = pd.to_datetime(bars["bar_end"]).reset_index(drop=True)
     o = bars["open"].to_numpy(dtype=float)
     h = bars["high"].to_numpy(dtype=float)
     lo = bars["low"].to_numpy(dtype=float)
@@ -104,7 +105,7 @@ def run_backtest(
         pending_entry = 0
         pending_exit = False
 
-        def close_trade(i: int, price: float, reason: str, exit_time, step: int) -> None:
+        def close_trade(i: int, price: float, reason: str, step: int) -> None:
             nonlocal position, balance
             exit_px = _round2(price)
             entry_px = _round2(entry_price)
@@ -117,7 +118,7 @@ def run_backtest(
                 "Strategy": name,
                 "Session": str(session[entry_index]),
                 "Entry Time": ts.iloc[entry_index],
-                "Exit Time": exit_time,
+                "Exit Time": ts.iloc[i],
                 "Side": "LONG" if position == 1 else "SHORT",
                 "Entry Price": entry_px,
                 "Exit Price": exit_px,
@@ -131,11 +132,13 @@ def run_backtest(
             })
             position = 0
 
+        # Exit Time consistently identifies the bar containing the fill; OHLC bars do not
+        # provide an exact timestamp for intrabar executions.
         last_step = len(day_idx) - 1
         for step, i in enumerate(day_idx):
             # A. Exit queued at the previous close executes at this open.
             if position and pending_exit:
-                close_trade(i, o[i], "strategy_exit", ts.iloc[i], step)
+                close_trade(i, o[i], "strategy_exit", step)
                 pending_exit = False
 
             # B. Entry queued at the previous close executes at this open (only when flat).
@@ -169,17 +172,17 @@ def run_backtest(
                     target_hit = has_target and lo[i] <= target_price
                 if stop_hit:
                     fill = min(o[i], stop_price) if position == 1 else max(o[i], stop_price)
-                    close_trade(i, fill, "stop", bar_end.iloc[i], step)
+                    close_trade(i, fill, "stop", step)
                 elif target_hit:
                     fill = max(o[i], target_price) if position == 1 else min(o[i], target_price)
-                    close_trade(i, fill, "target", bar_end.iloc[i], step)
+                    close_trade(i, fill, "target", step)
                 elif max_hold is not None and step - entry_step >= int(max_hold) - 1:
-                    close_trade(i, c[i], "max_hold", bar_end.iloc[i], step)
+                    close_trade(i, c[i], "max_hold", step)
 
             # D. Square-off on the last bar of the session.
             if step == last_step:
                 if position:
-                    close_trade(i, c[i], "square_off", bar_end.iloc[i], step)
+                    close_trade(i, c[i], "square_off", step)
                 pending_entry = 0
                 pending_exit = False
                 continue

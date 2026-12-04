@@ -197,6 +197,9 @@ def summarise_group(rt: Runtime, group: str, fold_records: List[dict]) -> dict:
         trades = pd.concat(frames, ignore_index=True)
         trades = trades.sort_values("Entry Time", kind="mergesort").reset_index(drop=True)
         trades["Balance After (INR)"] = (initial + trades["Trade P&L (INR)"].cumsum()).round(2)
+        trades["Balance Before (INR)"] = (
+            trades["Balance After (INR)"].shift(1).fillna(initial)
+        )
     else:
         trades = pd.DataFrame(columns=TRADE_COLUMNS)
     stats = trade_statistics(trades, rt.cfg)
